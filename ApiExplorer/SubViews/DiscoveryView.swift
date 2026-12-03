@@ -52,20 +52,30 @@ public struct DiscoveryView: View {
         if discoveryDisplayType == .vitaTimingView {
           VitaTimingView()
           
+        } else if let index = radios.firstIndex(where: { $0.id == radioSelection }), let data = radios[index].discoveryData {
+          if discoveryDisplayType == .vitaHeaderView, let vita = Vita.decode(from: data) {
+            VitaHeaderView(vita: vita) }
+          
+          if discoveryDisplayType == .vitaPayloadView {
+            VitaPayloadView(data: data) }
+          
+          if discoveryDisplayType == .vitaHexView {
+            VitaHexView(data: data) }
+          
         } else {
-          if let index = radios.firstIndex(where: { $0.id == radioSelection }), let data = radios[index].discoveryData {
-            if discoveryDisplayType == .vitaHeaderView, let vita = Vita.decode(from: data) {
-              VitaHeaderView(vita: vita) }
-            
-            if discoveryDisplayType == .vitaPayloadView {
-              VitaPayloadView(data: data) }
-            
-            if discoveryDisplayType == .vitaHexView {
-              VitaHexView(data: data) }
+          Spacer()
+          
+          Divider()
+            .frame(height: 2)
+            .background(Color.gray)
+          
+          HStack {
+            Spacer()
+            Button("Close") { dismiss() }
+              .keyboardShortcut(.defaultAction)
           }
         }
       }
-      Spacer()
     }
     .monospaced()
     .padding()
