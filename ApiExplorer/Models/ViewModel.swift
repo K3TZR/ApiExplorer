@@ -7,9 +7,10 @@
 
 import Foundation
 import SwiftUI
+import SwiftyPing
 
 import ApiPackage
-import SwiftyPing
+import AudioPackage
 
 @MainActor
 @Observable
@@ -20,6 +21,7 @@ public class ViewModel {
   public init(_ settings: SettingsModel) {
     messages = MessagesModel(settings)
     api = ApiModel()
+    streamModel = StreamModel(api)
     self.settings = settings
   }
   
@@ -30,7 +32,8 @@ public class ViewModel {
   public let messages: MessagesModel
   public let api: ApiModel
   public let settings: SettingsModel
-  
+  public let streamModel: StreamModel
+
   // transient properties
   public var activeSheet: ActiveSheet?
   public var alertInfo: AlertInfo?
@@ -200,8 +203,15 @@ public class ViewModel {
     if isConnected {
       if newValue {
         api.remoteRxAudioRequest(compressed: settings.remoteRxAudioCompressed)
+        streamModel.rxAudioOutput = RxAudioOutput()
+        Task { try! await streamModel.rxAudioOutput?.start() }
+        
       } else {
         api.remoteRxAudioRemove()
+        Task {
+          await streamModel.rxAudioOutput?.stop()
+          streamModel.rxAudioOutput = nil
+        }
       }
     }
   }
