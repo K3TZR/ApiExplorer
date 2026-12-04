@@ -21,7 +21,6 @@ public class ViewModel {
   public init(_ settings: SettingsModel) {
     messages = MessagesModel(settings)
     api = ApiModel()
-    streamModel = StreamModel(api)
     self.settings = settings
   }
   
@@ -32,7 +31,6 @@ public class ViewModel {
   public let messages: MessagesModel
   public let api: ApiModel
   public let settings: SettingsModel
-  public let streamModel: StreamModel
 
   // transient properties
   public var activeSheet: ActiveSheet?
@@ -227,16 +225,34 @@ public class ViewModel {
     settings.remoteRxAudioEnabled = newValue
     if isConnected {
       if newValue {
-        api.remoteRxAudioRequest(compressed: settings.remoteRxAudioCompressed)
-        streamModel.rxAudioOutput = RxAudioOutput()
-        Task { try! await streamModel.rxAudioOutput?.start() }
-        
+        guard let streamModel = api.streamModel else {
+          settings.remoteRxAudioEnabled = false
+          appLog(.error, "Unable to start Rx audio: stream model is unavailable")
+          return
+        }
+        let output = RxAudioOutput()
+        streamModel.rxAudioOutput = output
+        Task {
+          do {
+            try await output.start()
+            guard settings.remoteRxAudioEnabled, streamModel.rxAudioOutput === output else {
+              await output.stop()
+              return
+            }
+            api.remoteRxAudioRequest(compressed: settings.remoteRxAudioCompressed)
+          } catch {
+            if streamModel.rxAudioOutput === output {
+              streamModel.rxAudioOutput = nil
+              settings.remoteRxAudioEnabled = false
+              appLog(.error, "Unable to start Rx audio: \(error.localizedDescription)")
+            }
+          }
+        }
       } else {
         api.remoteRxAudioRemove()
-        Task {
-          await streamModel.rxAudioOutput?.stop()
-          streamModel.rxAudioOutput = nil
-        }
+        let output = api.streamModel?.rxAudioOutput
+        api.streamModel?.rxAudioOutput = nil
+        Task { await output?.stop() }
       }
     }
   }
@@ -480,7 +496,7 @@ public class ViewModel {
       
       // start mac audio if enabled
       if settings.remoteRxAudioEnabled {
-        api.sendTcp(RemoteRxAudio.create(compressed: settings.remoteRxAudioCompressed))
+        remoteRxAudioEnabledButtonChanged(true)
       }
       
     } else {
