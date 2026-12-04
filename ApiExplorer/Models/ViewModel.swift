@@ -49,6 +49,8 @@ public class ViewModel {
   // MARK: - Private properties
   
   private var _smartlinkIdToken: String?
+  private var pendingAlerts: [AlertInfo] = []
+  private var showPickerAfterAlerts = false
   
   private let kDomain             = "https://frtest.auth0.com/"
   private let kClientId           = "4Y9fEIIsVYyQo5u6jr7yBWc4lV5ugC2m"
@@ -56,6 +58,29 @@ public class ViewModel {
   // ----------------------------------------------------------------------------
   // MARK: - Public action methods
   
+  public func showLogAlert(_ info: AlertInfo) {
+    if activeSheet == .picker {
+      showPickerAfterAlerts = true
+      pendingAlerts.append(info)
+      activeSheet = nil
+    } else if activeSheet == .alert || activeSheet == .simpleAlert || !pendingAlerts.isEmpty {
+      pendingAlerts.append(info)
+    } else {
+      alertInfo = info
+      activeSheet = .alert
+    }
+  }
+
+  public func sheetDidDismiss() {
+    if !pendingAlerts.isEmpty {
+      alertInfo = pendingAlerts.removeFirst()
+      activeSheet = .alert
+    } else if showPickerAfterAlerts {
+      showPickerAfterAlerts = false
+      activeSheet = .picker
+    }
+  }
+
   public func clearTextButtonTapped() {
     settings.commandToSend = ""
   }
@@ -477,7 +502,10 @@ public class ViewModel {
       }
       
     } else {
-      appLog(.error, "Radio not found, ID <\(selection.radioId)>")
+      let message = "Radio not found, ID <\(selection.radioId)>. Select a discovered radio."
+      appLog(.info, message)
+      showPickerAfterAlerts = true
+      showLogAlert(AlertInfo("Radio Not Found", message))
     }
   }
   

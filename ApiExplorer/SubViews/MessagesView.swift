@@ -7,6 +7,10 @@
 
 import SwiftUI
 import ApiPackage
+#if os(macOS)
+import AppKit
+import UniformTypeIdentifiers
+#endif
 
 // ----------------------------------------------------------------------------
 // MARK: - View
@@ -167,17 +171,44 @@ public struct IssuesPopover: View {
       } else {
         ForEach(issues.sorted(by: { $0.key < $1.key }), id: \.key) { pair in
           Text(pair.value)
+            .textSelection(.enabled)
             .fixedSize(horizontal: true, vertical: false)
         }
       }
+#if os(macOS)
+      Divider()
+      HStack {
+        Spacer()
+        Button("Save") { saveIssues() }
+      }
+#endif
     }
     .frame(maxWidth: .infinity)
     .padding()
-
     .task {
       issues = await ApiLog.shared.fetchIssues()
     }
   }
+
+#if os(macOS)
+  private func saveIssues() {
+    let contents = issues.isEmpty ? "None" : issues.sorted { $0.key < $1.key }.map(\.value).joined(separator: "\n")
+    let panel = NSSavePanel()
+    panel.nameFieldStringValue = "Issues.txt"
+    panel.directoryURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+    panel.allowedContentTypes = [.plainText]
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    defer { url.stopAccessingSecurityScopedResource() }
+
+    do {
+      try contents.write(to: url, atomically: false, encoding: .utf8)
+    } catch {
+      let alert = NSAlert(error: error)
+      alert.messageText = "Unable to Save Issues"
+      alert.runModal()
+    }
+  }
+#endif
 }
 
 

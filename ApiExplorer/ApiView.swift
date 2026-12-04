@@ -56,7 +56,7 @@ struct ApiView: View {
       }
       
       // Sheets
-      .sheet(item: $viewModel.activeSheet) { sheet in
+      .sheet(item: $viewModel.activeSheet, onDismiss: viewModel.sheetDidDismiss) { sheet in
         apiSheetView(for: sheet)
           .presentationDetents([.medium])
           .environment(viewModel)
@@ -86,8 +86,7 @@ struct ApiView: View {
   
   private func handleLogAlert(_ note: Notification, when enabled: Bool) {
     guard enabled, let info = note.object as? AlertInfo else { return }
-    viewModel.alertInfo = info
-    viewModel.activeSheet = .alert
+    viewModel.showLogAlert(info)
   }
 }
 
