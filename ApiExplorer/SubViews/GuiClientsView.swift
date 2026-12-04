@@ -105,7 +105,6 @@ private struct ClientsView: View {
             .lineLimit(1)
             .truncationMode(.tail)
             .help(name)
-            .border(.green)
           
           Text(guiClient.station)
             .frame(width: 100)

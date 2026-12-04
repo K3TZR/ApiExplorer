@@ -291,17 +291,15 @@ public class ViewModel {
   public func smartlinkLoginButtonTapped(_ user: String, _ password: String) {
     activeSheet = nil
     Task {
-      var tokens: Tokens?
-      
-      tokens = await api.listenerSmartlink?.requestTokens(user, password)
-      if api.listenerSmartlink!.connect(tokens!) {
-        settings.smartlinkRefreshToken = tokens!.refreshToken
-        _smartlinkIdToken = tokens!.idToken
-      } else {
-        alertInfo = AlertInfo("Smartlink tokens", "FAILED for user: \(user)")
+      guard let listener = api.listenerSmartlink,
+            let tokens = await listener.requestTokens(user, password),
+            listener.connect(tokens) else {
         settings.smartlinkEnabled = false
-        activeSheet = .alert
+        showLogAlert(AlertInfo("SmartLink Login Failed", "Unable to sign in. Check your credentials and try again."))
+        return
       }
+      settings.smartlinkRefreshToken = tokens.refreshToken
+      _smartlinkIdToken = tokens.idToken
     }
   }
   
@@ -334,34 +332,30 @@ public class ViewModel {
       return
     }
     
-    // start the listener
-//    api.listenerSmartlink = ListenerSmartlink(api)
+    guard let listener = api.listenerSmartlink else {
+      settings.smartlinkEnabled = false
+      showLogAlert(AlertInfo("SmartLink Unavailable", "The SmartLink listener is not initialized."))
+      return
+    }
 
-    // is the previous IdToken still valid?
-    if api.listenerSmartlink!.isValid(_smartlinkIdToken) {
-      // YES, connect using the IdToken
-      if !api.listenerSmartlink!.connect(Tokens(_smartlinkIdToken!, settings.smartlinkRefreshToken)) {
-        // did not connect, force a Login
+    if let idToken = _smartlinkIdToken, listener.isValid(idToken) {
+      if !listener.connect(Tokens(idToken, settings.smartlinkRefreshToken)) {
         activeSheet = .smartlinkLogin
       }
-      
-      // NO, try using the RefreshToken
-    } else if settings.smartlinkRefreshToken != nil {
+    } else if let refreshToken = settings.smartlinkRefreshToken, !refreshToken.isEmpty {
       Task {
-        // Can we get an IdToken using the RefreshToken?
-        if let _smartlinkIdToken = await api.listenerSmartlink!.requestIdToken(refreshToken: settings.smartlinkRefreshToken!) {
-          // YES, connect using the IdToken
-          if !api.listenerSmartlink!.connect(Tokens(_smartlinkIdToken, settings.smartlinkRefreshToken)) {
-            // did not connect, force a Login
+        let idToken = await listener.requestIdToken(refreshToken: refreshToken)
+        guard settings.smartlinkEnabled else { return }
+        if let idToken {
+          _smartlinkIdToken = idToken
+          if !listener.connect(Tokens(idToken, refreshToken)) {
             activeSheet = .smartlinkLogin
           }
         } else {
-          // did not connect, force a Login
           activeSheet = .smartlinkLogin
         }
       }
     } else {
-      // did not connect, force a Login
       activeSheet = .smartlinkLogin
     }
   }
