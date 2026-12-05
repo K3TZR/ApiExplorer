@@ -171,22 +171,20 @@ public class ViewModel {
   }
   
   public func pickerDefaultButtonTapped(_ selection: PickerSelection) {
-    // set / reset the default
-    if settings.isGui {
-      if settings.defaultGui == selection {
-        settings.defaultGui = nil
+    guard let radio = api.radios.first(where: { $0.id == selection.radioId }) else { return }
+    if radio.packet.source == .smartlink {
+      if settings.isGui {
+        settings.defaultSmartlinkGui = settings.defaultSmartlinkGui == selection ? nil : selection
       } else {
-        settings.defaultGui = selection
+        settings.defaultSmartlinkNonGui = settings.defaultSmartlinkNonGui == selection ? nil : selection
       }
+    } else if settings.isGui {
+      settings.defaultGui = settings.defaultGui == selection ? nil : selection
     } else {
-      if settings.defaultNonGui == selection {
-        settings.defaultNonGui = nil
-      } else {
-        settings.defaultNonGui = selection
-      }
+      settings.defaultNonGui = settings.defaultNonGui == selection ? nil : selection
     }
   }
-  
+
   public func pickerTestButtonTapped(_ selection: String) {
     let parts = selection.split(separator: "|")
     
@@ -312,8 +310,27 @@ public class ViewModel {
       Task { await connectionStop() }
       
     } else if settings.useDefaultEnabled {
-      if let selection = settings.isGui ? settings.defaultGui : settings.defaultNonGui {
+      let savedDefault = settings.isGui ? settings.defaultGui : settings.defaultNonGui
+      let savedSource = api.radios.first(where: { $0.id == savedDefault?.radioId })?.packet.source
+      // Older versions stored all discovery sources under the same key.
+      if savedSource == .smartlink, let savedDefault {
+        if settings.isGui {
+          if settings.defaultSmartlinkGui == nil { settings.defaultSmartlinkGui = savedDefault }
+          settings.defaultGui = nil
+        } else {
+          if settings.defaultSmartlinkNonGui == nil { settings.defaultSmartlinkNonGui = savedDefault }
+          settings.defaultNonGui = nil
+        }
+      }
+      let localDefault = settings.isGui ? settings.defaultGui : settings.defaultNonGui
+      let smartlinkDefault = settings.isGui ? settings.defaultSmartlinkGui : settings.defaultSmartlinkNonGui
+      let useLocal = settings.localEnabled || settings.directEnabled
+      let selection = (useLocal ? localDefault : nil) ?? (settings.smartlinkEnabled ? smartlinkDefault : nil)
+      if let selection {
         connectionStart(selection)
+      } else if settings.smartlinkEnabled && !useLocal {
+        showPickerAfterAlerts = true
+        showLogAlert(AlertInfo("No SmartLink Default", "No SmartLink default is set. Select a discovered radio."))
       } else {
         activeSheet = .picker
       }
@@ -344,11 +361,12 @@ public class ViewModel {
       }
     } else if let refreshToken = settings.smartlinkRefreshToken, !refreshToken.isEmpty {
       Task {
-        let idToken = await listener.requestIdToken(refreshToken: refreshToken)
+        let tokens = await listener.refreshTokens(refreshToken)
+        if let tokens { settings.smartlinkRefreshToken = tokens.refreshToken }
         guard settings.smartlinkEnabled else { return }
-        if let idToken {
-          _smartlinkIdToken = idToken
-          if !listener.connect(Tokens(idToken, refreshToken)) {
+        if let tokens {
+          _smartlinkIdToken = tokens.idToken
+          if !listener.connect(tokens) {
             activeSheet = .smartlinkLogin
           }
         } else {

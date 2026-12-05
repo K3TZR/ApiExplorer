@@ -106,7 +106,7 @@ private struct GuiView: View {
 
   
   private func isDefaut(_ id: String) -> Bool {
-    return id == viewModel.settings.defaultGui?.radioId
+    return id == viewModel.settings.defaultGui?.radioId || id == viewModel.settings.defaultSmartlinkGui?.radioId
   }
   
   var body: some View {
@@ -155,7 +155,7 @@ private struct NonGuiView: View {
   @Environment(ViewModel.self) private var viewModel
   
   private func isDefaut(_ id: String, _ station: String) -> Bool {
-    return id == viewModel.settings.defaultNonGui?.radioId && station == viewModel.settings.defaultNonGui?.station
+    return [viewModel.settings.defaultNonGui, viewModel.settings.defaultSmartlinkNonGui].contains { $0?.radioId == id && $0?.station == station }
   }
 
   var body: some View {

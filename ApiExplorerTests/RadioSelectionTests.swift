@@ -13,6 +13,7 @@ struct RadioSelectionTests {
         let settings = SettingsModel(defaults)
         settings.isGui = true
         settings.useDefaultEnabled = true
+        settings.localEnabled = true
         settings.defaultGui = PickerSelection("saved-radio|old-address", "Test")
         let viewModel = ViewModel(settings)
         var packet = Packet(.local, [])
@@ -28,6 +29,73 @@ struct RadioSelectionTests {
         viewModel.sheetDidDismiss()
         #expect(viewModel.activeSheet == .picker)
         #expect(viewModel.api.activeSelection == nil)
+    }
+
+    @Test func smartlinkOnlyDoesNotUseLocalDefault() throws {
+        let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = SettingsModel(defaults)
+        settings.isGui = true
+        settings.useDefaultEnabled = true
+        settings.smartlinkEnabled = true
+        settings.localEnabled = false
+        settings.directEnabled = false
+        settings.defaultGui = PickerSelection("local|192.0.2.1", "Test")
+        let viewModel = ViewModel(settings)
+
+        viewModel.startButtonTapped()
+
+        #expect(viewModel.alertInfo?.title == "No SmartLink Default")
+        viewModel.activeSheet = nil
+        viewModel.sheetDidDismiss()
+        #expect(viewModel.activeSheet == .picker)
+        #expect(viewModel.api.activeSelection == nil)
+    }
+
+    @Test func smartlinkOnlyUsesSmartlinkDefault() throws {
+        let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = SettingsModel(defaults)
+        settings.isGui = true
+        settings.useDefaultEnabled = true
+        settings.localEnabled = false
+        settings.directEnabled = false
+        settings.smartlinkEnabled = true
+        settings.defaultGui = PickerSelection("local|192.0.2.1", "Test")
+        settings.defaultSmartlinkGui = PickerSelection("remote|198.51.100.1", "Test")
+        let viewModel = ViewModel(settings)
+
+        viewModel.startButtonTapped()
+
+        #expect(viewModel.alertInfo?.title == "Radio Not Found")
+        #expect(viewModel.alertInfo?.message.contains("remote|198.51.100.1") == true)
+    }
+
+    @Test func defaultsAreSavedSeparatelyForEachDiscoverySource() throws {
+        let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = SettingsModel(defaults)
+        settings.isGui = true
+        let viewModel = ViewModel(settings)
+        var local = Packet(.local, [])
+        local.serial = "radio"
+        local.publicIp = "192.0.2.1"
+        var smartlink = Packet(.smartlink, [])
+        smartlink.serial = "radio"
+        smartlink.publicIp = "198.51.100.1"
+        viewModel.api.radios = [Radio(local, [], nil), Radio(smartlink, [], nil)]
+        let localSelection = PickerSelection(local.id, "Test")
+        let smartlinkSelection = PickerSelection(smartlink.id, "Test")
+
+        viewModel.pickerDefaultButtonTapped(localSelection)
+        viewModel.pickerDefaultButtonTapped(smartlinkSelection)
+
+        let restored = SettingsModel(defaults)
+        #expect(restored.defaultGui == localSelection)
+        #expect(restored.defaultSmartlinkGui == smartlinkSelection)
     }
 
     @Test func warningAppearsBeforeReturningToPicker() throws {

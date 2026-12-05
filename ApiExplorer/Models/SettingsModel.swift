@@ -27,6 +27,8 @@ public class SettingsModel {
     case daxSelection
     case defaultGui
     case defaultNonGui
+    case defaultSmartlinkGui
+    case defaultSmartlinkNonGui
     case directEnabled
     case discoveryDisplayType
     case discoveryPort
@@ -88,6 +90,8 @@ public class SettingsModel {
     daxSelection = DaxChoice(rawValue: _settings.string(forKey: SettingsKey.daxSelection.rawValue) ?? "none") ?? .none
     defaultGui = _settings.getStruct(forKey: SettingsKey.defaultGui.rawValue, as: PickerSelection.self)
     defaultNonGui = _settings.getStruct(forKey: SettingsKey.defaultNonGui.rawValue, as: PickerSelection.self)
+    defaultSmartlinkGui = _settings.getStruct(forKey: SettingsKey.defaultSmartlinkGui.rawValue, as: PickerSelection.self)
+    defaultSmartlinkNonGui = _settings.getStruct(forKey: SettingsKey.defaultSmartlinkNonGui.rawValue, as: PickerSelection.self)
     directEnabled = _settings.bool(forKey: SettingsKey.directEnabled.rawValue)
     discoveryDisplayType = DiscoveryDisplayType(rawValue: _settings.string(forKey: SettingsKey.discoveryDisplayType.rawValue) ?? "fields") ?? .vitaHeaderView
     discoveryPort = _settings.integer(forKey: SettingsKey.discoveryPort.rawValue)
@@ -135,6 +139,8 @@ public class SettingsModel {
   public var daxSelection: DaxChoice { didSet { _settings.set(daxSelection.rawValue, forKey: SettingsKey.daxSelection.rawValue) }}
   public var defaultGui: PickerSelection? { didSet { _settings.setStruct(defaultGui, forKey: SettingsKey.defaultGui.rawValue) }}
   public var defaultNonGui: PickerSelection? { didSet { _settings.setStruct(defaultNonGui, forKey: SettingsKey.defaultNonGui.rawValue) }}
+  public var defaultSmartlinkGui: PickerSelection? { didSet { _settings.setStruct(defaultSmartlinkGui, forKey: SettingsKey.defaultSmartlinkGui.rawValue) }}
+  public var defaultSmartlinkNonGui: PickerSelection? { didSet { _settings.setStruct(defaultSmartlinkNonGui, forKey: SettingsKey.defaultSmartlinkNonGui.rawValue) }}
   public var directEnabled: Bool { didSet { _settings.set(directEnabled, forKey: SettingsKey.directEnabled.rawValue) }}
   public var discoveryDisplayType: DiscoveryDisplayType { didSet { _settings.set(discoveryDisplayType.rawValue, forKey: SettingsKey.discoveryDisplayType.rawValue) }}
   public var discoveryPort: Int { didSet { _settings.set(discoveryPort, forKey: SettingsKey.discoveryPort.rawValue) }}
@@ -190,6 +196,8 @@ public class SettingsModel {
     _settings.set(daxSelection.rawValue, forKey: SettingsKey.daxSelection.rawValue)
     _settings.setStruct(defaultGui, forKey: SettingsKey.defaultGui.rawValue)
     _settings.setStruct(defaultNonGui, forKey: SettingsKey.defaultNonGui.rawValue)
+    _settings.setStruct(defaultSmartlinkGui, forKey: SettingsKey.defaultSmartlinkGui.rawValue)
+    _settings.setStruct(defaultSmartlinkNonGui, forKey: SettingsKey.defaultSmartlinkNonGui.rawValue)
     _settings.set(directEnabled, forKey: SettingsKey.directEnabled.rawValue)
     _settings.set(discoveryDisplayType.rawValue, forKey: SettingsKey.discoveryDisplayType.rawValue)
     _settings.set(discoveryPort, forKey: SettingsKey.discoveryPort.rawValue)
