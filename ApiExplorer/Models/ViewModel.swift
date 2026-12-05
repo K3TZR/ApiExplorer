@@ -90,30 +90,43 @@ public class ViewModel {
   }
   
   public func directButtonChanged(_ newValue: Bool) {
+    guard newValue else { settings.directEnabled = false; return }
     alertInfo = AlertInfo("Direct Connect", "Not Implemented (yet)")
     activeSheet = .simpleAlert
     settings.directEnabled = false
-    //    if enabled {
-    //      settings.localEnabled = true
-    //      settings.smartlinkEnabled = false
-    //    }
   }
-  
+
   public func guiButtonTapped() {
     settings.isGui.toggle()
   }
-  
+
   public func localButtonChanged(_ newValue: Bool) {
+    settings.localEnabled = newValue
+    if newValue {
+      settings.directEnabled = false
+      if settings.smartlinkEnabled {
+        settings.smartlinkEnabled = false
+        stopSmartlinkListener()
+      }
+    } else {
+      api.removeRadios(.local)
+    }
     Task {
+      guard let listener = api.listenerLocal else { return }
       if newValue {
-        settings.directEnabled = false
-        try! await api.listenerLocal!.start(port: settings.discoveryPort)
+        do {
+          try await listener.start(port: settings.discoveryPort)
+          if !settings.localEnabled { await listener.stop() }
+        } catch {
+          settings.localEnabled = false
+          appLog(.error, "Local discovery failed: \(error.localizedDescription)")
+        }
       } else {
-        await api.listenerLocal!.stop()
+        await listener.stop()
       }
     }
   }
-  
+
   public func multiflexCancelButtonTapped() {
     activeSheet = nil
   }
@@ -141,7 +154,9 @@ public class ViewModel {
       api.listenerLocal = ListenerLocal(api, port: settings.discoveryPort)
       api.listenerSmartlink = ListenerSmartlink(api)
 
-      // start Local and/or Smartlink if enabled
+      // Older settings may have enabled both discovery modes.
+      if settings.smartlinkEnabled { settings.localEnabled = false }
+      // start the enabled discovery listener
       if settings.localEnabled || settings.smartlinkEnabled {
         if settings.localEnabled {
           settings.directEnabled = false
@@ -272,9 +287,11 @@ public class ViewModel {
     // no action required
   }
   
-  public func smartlinkButtonChanged(_ enabled: Bool)  {
+  public func smartlinkButtonChanged(_ enabled: Bool) {
+    settings.smartlinkEnabled = enabled
     if enabled {
       settings.directEnabled = false
+      if settings.localEnabled { localButtonChanged(false) }
       startSmartlinkListener()
     } else {
       stopSmartlinkListener()

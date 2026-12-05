@@ -98,6 +98,44 @@ struct RadioSelectionTests {
         #expect(restored.defaultSmartlinkGui == smartlinkSelection)
     }
 
+    @Test func selectingSmartlinkDisablesLocal() throws {
+        let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = SettingsModel(defaults)
+        settings.localEnabled = true
+        settings.smartlinkLoginRequired = true
+        let viewModel = ViewModel(settings)
+        var packet = Packet(.local, [])
+        packet.serial = "local"
+        viewModel.api.radios = [Radio(packet, [], nil)]
+
+        viewModel.smartlinkButtonChanged(true)
+
+        #expect(settings.smartlinkEnabled)
+        #expect(!settings.localEnabled)
+        #expect(viewModel.api.radios.isEmpty)
+    }
+
+    @Test func selectingLocalDisablesSmartlink() throws {
+        let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = SettingsModel(defaults)
+        settings.smartlinkEnabled = true
+        settings.localEnabled = false
+        let viewModel = ViewModel(settings)
+        var packet = Packet(.smartlink, [])
+        packet.serial = "remote"
+        viewModel.api.radios = [Radio(packet, [], nil)]
+
+        viewModel.localButtonChanged(true)
+
+        #expect(settings.localEnabled)
+        #expect(!settings.smartlinkEnabled)
+        #expect(viewModel.api.radios.isEmpty)
+    }
+
     @Test func warningAppearsBeforeReturningToPicker() throws {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))

@@ -44,18 +44,18 @@ public struct TopButtonsView: View {
       
       // Connection types
       HStack(spacing: 5) {
-        Toggle("Direct", isOn: $settings.directEnabled)
-          .onChange(of: settings.directEnabled) {
-            viewModel.directButtonChanged($1)
-          }
-        Toggle("Local", isOn: $settings.localEnabled)
-          .onChange(of: settings.localEnabled) {
-            viewModel.localButtonChanged($1)
-          }
-        Toggle("Smartlink", isOn: $settings.smartlinkEnabled)
-          .onChange(of: settings.smartlinkEnabled) {
-            viewModel.smartlinkButtonChanged($1)
-          }
+        Toggle("Direct", isOn: Binding(
+          get: { settings.directEnabled },
+          set: { viewModel.directButtonChanged($0) }
+        ))
+        Toggle("Local", isOn: Binding(
+          get: { settings.localEnabled },
+          set: { viewModel.localButtonChanged($0) }
+        ))
+        Toggle("Smartlink", isOn: Binding(
+          get: { settings.smartlinkEnabled },
+          set: { viewModel.smartlinkButtonChanged($0) }
+        ))
       }
       .disabled(viewModel.isConnected)
       .toggleStyle(CustomToggleStyle())
