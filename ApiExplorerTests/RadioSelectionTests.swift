@@ -5,6 +5,32 @@ import Testing
 
 @MainActor
 struct RadioSelectionTests {
+    @Test func clearingLocalGuiDefaultOpensPickerWithoutAlert() throws {
+        let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = SettingsModel(defaults)
+        settings.isGui = true
+        settings.useDefaultEnabled = true
+        settings.localEnabled = true
+        settings.smartlinkEnabled = false
+        let viewModel = ViewModel(settings)
+        var packet = Packet(.local, [])
+        packet.serial = "radio"
+        packet.publicIp = "192.0.2.1"
+        viewModel.api.radios = [Radio(packet, [], nil)]
+        settings.defaultGui = PickerSelection(packet.id, "Old station")
+
+        viewModel.pickerDefaultButtonTapped(PickerSelection(packet.id, "New station"))
+
+        #expect(settings.defaultGui == nil)
+        #expect(SettingsModel(defaults).defaultGui == nil)
+        viewModel.startButtonTapped()
+        #expect(viewModel.activeSheet == .picker)
+        #expect(viewModel.alertInfo == nil)
+        #expect(viewModel.api.activeSelection == nil)
+    }
+
     @Test func unavailableDefaultOpensRadioPicker() throws {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
@@ -23,11 +49,9 @@ struct RadioSelectionTests {
 
         viewModel.startButtonTapped()
 
-        #expect(viewModel.activeSheet == .alert)
-        #expect(viewModel.alertInfo?.title == "Radio Not Found")
-        viewModel.activeSheet = nil
-        viewModel.sheetDidDismiss()
         #expect(viewModel.activeSheet == .picker)
+        #expect(viewModel.alertInfo == nil)
+        #expect(settings.defaultGui?.radioId == "saved-radio|old-address")
         #expect(viewModel.api.activeSelection == nil)
     }
 

@@ -18,34 +18,42 @@ struct InterlockSubView: View {
   
   var body: some View {
     let interlock = viewModel.api.interlock
-    Grid(alignment: .leading, horizontalSpacing: 30, verticalSpacing: 5) {
+    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         Text("INTLCK")
-          .frame(width: labelWidth, alignment: .leading)
+          .frame(width: 80, alignment: .leading)
           .foregroundStyle(.yellow)
         
-        ToggleRow(label: "Tx Allowed", isOn: interlock.txAllowed)
-        ToggleRow(label: "Tx1 Enabled", isOn: interlock.tx1Enabled)
-        ToggleRow(label: "Tx2 Enabled", isOn: interlock.tx2Enabled)
-        ToggleRow(label: "Tx3 Enabled", isOn: interlock.tx3Enabled)
-        ToggleRow(label: "Acc Tx", isOn: interlock.accTxEnabled)
-        ToggleRow(label: "Acc Req", isOn: interlock.accTxReqEnabled)
-        ToggleRow(label: "Rca Req", isOn: interlock.rcaTxReqEnabled)
+        Group {
+          ToggleRow(label: "Tx Allowed", isOn: interlock.txAllowed)
+          ToggleRow(label: "Tx1 Enabled", isOn: interlock.tx1Enabled)
+          ToggleRow(label: "Tx2 Enabled", isOn: interlock.tx2Enabled)
+          ToggleRow(label: "Tx3 Enabled", isOn: interlock.tx3Enabled)
+          ToggleRow(label: "Acc Tx", isOn: interlock.accTxEnabled)
+          ToggleRow(label: "Acc Req", isOn: interlock.accTxReqEnabled)
+          ToggleRow(label: "Rca Req", isOn: interlock.rcaTxReqEnabled)
+        }
+        .frame(width: 160, alignment: .leading)
       }
       
       GridRow {
-        Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+        Color.clear
+          .frame(width: 80, alignment: .leading)
+//          .gridCellUnsizedAxes([.horizontal, .vertical])
         
-        LabeledValue(label: "Delay", value: interlock.txDelay.formatted(), valueColor: .secondary)
-        LabeledValue(label: "Delay", value: interlock.tx1Delay.formatted(), valueColor: .secondary)
-        LabeledValue(label: "Delay", value: interlock.tx2Delay.formatted(), valueColor: .secondary)
-        LabeledValue(label: "Delay", value: interlock.tx3Delay.formatted(), valueColor: .secondary)
-        LabeledValue(label: "Delay", value: interlock.accTxDelay.formatted(), valueColor: .secondary)
-        LabeledValue(label: "Polarity", value: interlock.accTxReqPolarity ? "+" : "-", valueColor: .secondary)
-        LabeledValue(label: "Polarity", value: interlock.rcaTxReqPolarity ? "+" : "-", valueColor: .secondary)
+        Group {
+          LabeledValue(label: "Delay", value: interlock.txDelay.formatted(), valueColor: .secondary)
+          LabeledValue(label: "Delay", value: interlock.tx1Delay.formatted(), valueColor: .secondary)
+          LabeledValue(label: "Delay", value: interlock.tx2Delay.formatted(), valueColor: .secondary)
+          LabeledValue(label: "Delay", value: interlock.tx3Delay.formatted(), valueColor: .secondary)
+          LabeledValue(label: "Delay", value: interlock.accTxDelay.formatted(), valueColor: .secondary)
+          LabeledValue(label: "Polarity", value: interlock.accTxReqPolarity ? "+" : "-", valueColor: .secondary)
+          LabeledValue(label: "Polarity", value: interlock.rcaTxReqPolarity ? "+" : "-", valueColor: .secondary)
+        }
+        .frame(width: 160, alignment: .leading)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+//    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 

@@ -20,105 +20,123 @@ struct MemorySubView: View {
     
     let memories = viewModel.api.memories
     
-    Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 0) {
-      HeadingView()
+    HeadingView()
+    
+    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
       if memories.isEmpty {
         GridRow {
-          Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-          Text("No memories present").foregroundStyle(.secondary)
+          Color.clear.frame(width: 80)
+          Text("----- NONE -----")
+            .foregroundStyle(.red)
+            .frame(width: 250, alignment: .leading)
         }
         
       } else {
         ForEach(memories.sorted(by: { $0.id < $1.id })) { memory in
           GridRow {
-            Color.clear.frame(width: 80).gridCellUnsizedAxes([.horizontal, .vertical])
-            
-            Text("\(memory.id)")
-              .monospacedDigit()
-            
-            Text(memory.name)
-              .frame(width: 50)
-              .truncationMode(.tail)
-              .lineLimit(1)   // This is critical
-              .clipped()
-              .help(memory.name)
-            
-            Text(memory.group.isEmpty ? "none" : memory.group)
-              .frame(width: 50)
-              .truncationMode(.tail)
-              .lineLimit(1)   // This is critical
-              .clipped()
-              .help(memory.group.isEmpty ? "none" : memory.group)
-            
-            Text(memory.owner)
-            Text("\(memory.frequency)")
-              .monospacedDigit()
-            Text(memory.mode)
-            Text("\(memory.step)")
-              .monospacedDigit()
-            Text("\(memory.rfPower)")
-              .monospacedDigit()
-            Text("\(memory.filterLow)")
-              .monospacedDigit()
-            Text("\(memory.filterHigh)")
-              .monospacedDigit()
-            Text(memory.squelchEnabled ? "Y" : "N")
-              .foregroundStyle(memory.squelchEnabled ? .green : .primary)
-            Text("\(memory.squelchLevel)")
-              .monospacedDigit()
-            Text(memory.offsetDirection)
-            Text("\(memory.offset)")
-              .monospacedDigit()
-            Text(memory.toneMode)
-            Text("\(String(format: "%3.0f", memory.toneValue))")
-              .monospacedDigit()
-            Text("\(memory.rttyMark)")
-              .monospacedDigit()
-            Text("\(memory.rttyShift)")
-              .monospacedDigit()
-            Text("\(memory.digitalLowerOffset)")
-              .monospacedDigit()
-            Text("\(memory.digitalUpperOffset)")
-              .monospacedDigit()
+            Group {
+              Color.clear
+              Text("\(memory.id)")
+            }
+            .frame(width: 80, alignment: .leading)
+            .monospacedDigit()
+
+            Group {
+              Text(memory.name)
+                .truncationMode(.tail)
+                .lineLimit(1)   // This is critical
+                .clipped()
+                .help(memory.name)
+            }
+            .frame(width: 160, alignment: .leading)
+
+            Group {
+              Text(memory.group.isEmpty ? "none" : memory.group)
+                .truncationMode(.tail)
+                .lineLimit(1)   // This is critical
+                .clipped()
+                .help(memory.group.isEmpty ? "none" : memory.group)
+              
+              Text(memory.owner)
+            }
+            .frame(width: 80, alignment: .leading)
+
+            Group {
+              
+             Text("\(memory.frequency)")
+              Text(memory.mode)
+              Text("\(memory.step)")
+              Text("\(memory.rfPower)")
+              Text("\(memory.filterLow)")
+              Text("\(memory.filterHigh)")
+//              Text(memory.squelchEnabled ? "Y" : "N")
+//                .foregroundStyle(memory.squelchEnabled ? .green : .primary)
+//              Text("\(memory.squelchLevel)")
+//              Text(memory.offsetDirection)
+//              Text("\(memory.offset)")
+//              Text(memory.toneMode)
+//              Text("\(String(format: "%3.0f", memory.toneValue))")
+//              Text("\(memory.rttyMark)")
+//              Text("\(memory.rttyShift)")
+//              Text("\(memory.digitalLowerOffset)")
+//              Text("\(memory.digitalUpperOffset)")
+            }
+            .frame(width: 100, alignment: .trailing)
+            .monospaced()
           }
-//          .foregroundColor(.secondary)
         }
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+//    .frame(maxWidth: .infinity, alignment: .leading)
     .textSelection(.enabled)
   }
 }
 
 private struct HeadingView: View {
   var body: some View {
-    GridRow {
-      Text("MEMORIES")
+    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
+      GridRow {
+       
+        Group {
+          Text("MEMORIES")
+          Text("ID")
+        }
         .frame(width: 80, alignment: .leading)
-      
-      Text("ID")
-      Text("Name")
-      Text("Group")
-      Text("Owner")
-      Text("Frequency")
-      Text("Mode")
-      Text("Step")
-      Text("Power")
-      Text("Low")
-      Text("High")
-      Text("Squelch")
-      Text("Level")
-      Text("Mode")
-      Text("Offset")
-      Text("Tone")
-      Text("Freq")
-      Text("Mark")
-      Text("Shift")
-      Text("DIGU")
-      Text("DIGL")
+
+        Text("Name")
+          .frame(width: 160, alignment: .leading)
+       
+        Group {
+          Text("Group")
+          Text("Owner")
+        }
+        .frame(width: 80, alignment: .leading)
+
+        Group {
+          Text("Freq")
+          Text("Mode")
+          Text("Step")
+          Text("Power")
+          Text("Low")
+          Text("High")
+        }
+        .frame(width: 100, alignment: .trailing)
+        
+
+//          Text("Sqlch")
+//          Text("Level")
+//          Text("Mode")
+//          Text("Offset")
+//          Text("Tone")
+//          Text("Freq")
+//          Text("Mark")
+//          Text("Shift")
+//          Text("DIGU")
+//          Text("DIGL")
+//        }
+      }
+      .foregroundStyle(.yellow)
     }
-    .gridCellAnchor(.leading)
-    .foregroundStyle(.yellow)
   }
 }
 

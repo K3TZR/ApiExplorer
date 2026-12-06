@@ -19,16 +19,18 @@ struct WaveformSubView: View {
 
   var body: some View {
     
-    Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 0) {
+    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
 //        HeaderView()
 
         GridRow {
           Text("Waveforms")
-            .frame(width: 70, alignment: .leading)
+            .frame(width: 80, alignment: .leading)
             .foregroundStyle(.yellow)
 
-          Text("----- NOT IMPLEMENTED -----").foregroundColor(.red)
-        }
+          Text("----- NONE -----")
+            .foregroundStyle(.red)
+            .frame(width: 250, alignment: .leading)
+         }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -40,10 +42,10 @@ private struct HeaderView: View {
     
     GridRow {
       Text("Waveforms")
-        .frame(width: 70, alignment: .leading)
+        .frame(width: 80, alignment: .leading)
 
       Text("Name")
-        .frame(width: 50, alignment: .leading)
+        .frame(width: 80, alignment: .leading)
     }
   }
 }

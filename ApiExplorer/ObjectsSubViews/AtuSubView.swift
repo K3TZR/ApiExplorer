@@ -39,30 +39,35 @@ struct AtuSubView: View {
   
   private var atuContent: some View {
     let atu = viewModel.api.atu
-    return Grid(alignment: .leading, horizontalSpacing: 40, verticalSpacing: 5) {
+    return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         Text("ATU")
-          .frame(width: labelWidth, alignment: .leading)
+          .frame(width: 80, alignment: .leading)
           .foregroundStyle(.yellow)
         
-        ToggleRow(label: "ATU Enabled", isOn: atu.enabled)
-        ToggleRow(label: "Memories Enabled", isOn: atu.memoriesEnabled)
-        ToggleRow(label: "Using Memories", isOn: atu.usingMemory)
+        Group {
+          ToggleRow(label: "ATU Enabled", isOn: atu.enabled)
+          ToggleRow(label: "Memories Enabled", isOn: atu.memoriesEnabled)
+          ToggleRow(label: "Using Memories", isOn: atu.usingMemory)
+        }
+        .frame(width: 160, alignment: .leading)
         
         LabeledValue(label: "Tune Status", value: atu.status.rawValue, valueColor: .secondary)
+          .frame(width: 240, alignment: .leading)
       }
     }
   }
   
   private var noAtuContent: some View {
-    Grid(alignment: .leading, horizontalSpacing: 40, verticalSpacing: 5) {
+    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         Text("ATU")
-          .frame(width: labelWidth, alignment: .leading)
+          .frame(width: 80, alignment: .leading)
           .foregroundStyle(.yellow)
-
+        
         Text("----- NONE -----")
           .foregroundStyle(.red)
+          .frame(width: 250, alignment: .leading)
       }
     }
   }
@@ -73,7 +78,7 @@ struct AtuSubView: View {
         Text("ATU")
           .frame(width: labelWidth, alignment: .leading)
           .foregroundStyle(.yellow)
-
+        
         Text("----- NO RADIO -----")
           .foregroundStyle(.red)
       }
@@ -86,13 +91,15 @@ struct AtuSubView: View {
 private struct ToggleRow: View {
   let label: String
   let isOn: Bool
+  var onText: String = "Y"
+  var offText: String = "N"
   
   var body: some View {
     HStack(spacing: 5) {
       Text(label)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
-      Text(isOn ? "Y" : "N")
+      Text(isOn ? onText : offText)
         .foregroundStyle(isOn ? .green : .red)
         .monospacedDigit()
     }
@@ -121,7 +128,6 @@ private struct LabeledValue: View {
     .accessibilityValue(Text(value))
   }
 }
-
 // ----------------------------------------------------------------------------
 // MARK: - Preview
 

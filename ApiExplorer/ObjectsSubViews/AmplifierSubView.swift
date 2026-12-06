@@ -19,7 +19,7 @@ struct AmplifierSubView: View {
     
     let amplifiers = viewModel.api.amplifiers
     
-    Grid(alignment: .trailing, horizontalSpacing: 30, verticalSpacing: 5) {
+    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
       if !amplifiers.isEmpty {
         HeadingView()
         ForEach(amplifiers) { amplifier in
@@ -34,9 +34,10 @@ struct AmplifierSubView: View {
             .foregroundStyle(.yellow)
 
           
-          Text("----- NONE PRESENT -----")
+          Text("----- NONE -----")
+            .frame(width: 250, alignment: .leading)
             .foregroundStyle(.red)
-            .accessibilityLabel("None present")
+            .accessibilityLabel("None")
         }
       }
     }

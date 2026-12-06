@@ -194,7 +194,7 @@ public class ViewModel {
         settings.defaultSmartlinkNonGui = settings.defaultSmartlinkNonGui == selection ? nil : selection
       }
     } else if settings.isGui {
-      settings.defaultGui = settings.defaultGui == selection ? nil : selection
+      settings.defaultGui = settings.defaultGui?.radioId == selection.radioId ? nil : selection
     } else {
       settings.defaultNonGui = settings.defaultNonGui == selection ? nil : selection
     }
@@ -344,7 +344,11 @@ public class ViewModel {
       let useLocal = settings.localEnabled || settings.directEnabled
       let selection = (useLocal ? localDefault : nil) ?? (settings.smartlinkEnabled ? smartlinkDefault : nil)
       if let selection {
-        connectionStart(selection)
+        if useLocal && !api.radios.contains(where: { $0.id == selection.radioId }) {
+          activeSheet = .picker
+        } else {
+          connectionStart(selection)
+        }
       } else if settings.smartlinkEnabled && !useLocal {
         showPickerAfterAlerts = true
         showLogAlert(AlertInfo("No SmartLink Default", "No SmartLink default is set. Select a discovered radio."))

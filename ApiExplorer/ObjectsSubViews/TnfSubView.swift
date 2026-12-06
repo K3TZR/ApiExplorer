@@ -20,41 +20,46 @@ struct TnfSubView: View {
     
     let tnfs = viewModel.api.tnfs.sorted { $0.frequency < $1.frequency }
     
-    Grid(alignment: .trailing, horizontalSpacing: 40, verticalSpacing: 0) {
-      if !tnfs.isEmpty {
+    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
+      if tnfs.isEmpty {
+        GridRow {
+          Text("TNFs")
+            .frame(width: 80, alignment: .leading)
+            .foregroundStyle(.yellow)
+
+          Text("----- NONE -----")
+            .foregroundStyle(.red)
+            .frame(width: 250, alignment: .leading)
+        }
+      } else {
         HeaderView()
         
         ForEach(tnfs, id: \.id) { tnf in
           GridRow {
-            Color.clear
-              .frame(width: 40)
-              .gridCellUnsizedAxes([.horizontal, .vertical])
-            
-            Text(tnf.id.formatted(.number))
-              .monospacedDigit()
-            Text(tnf.frequency, format: .number)
-              .monospacedDigit()
-            Text(tnf.width, format: .number)
-              .monospacedDigit()
-            Text(tnf.depth.rawValue)
-            Text(tnf.permanent ? "Y" : "N")
-              .foregroundStyle(tnf.permanent ? .green : .red)
+            Group {
+              Color.clear
+              //              .gridCellUnsizedAxes([.horizontal, .vertical])
+              Text(tnf.id.formatted(.number))
+            }
+            .frame(width: 80, alignment: .leading)
+
+            Group {
+              Text(tnf.frequency, format: .number)
+              Text(tnf.width, format: .number)
+              Text(tnf.depth.rawValue)
+              Text(tnf.permanent ? "Y" : "N")
+                .foregroundStyle(tnf.permanent ? .green : .red)
+            }
+            .frame(width: 100, alignment: .trailing)
+            .monospaced()
+
           }
           .accessibilityElement(children: .ignore)
           .accessibilityLabel("ID \(tnf.id), Frequency \(tnf.frequency), Width \(tnf.width), Depth \(tnf.depth.rawValue), Permanent \(tnf.permanent ? "yes" : "no")")
         }
         
-      } else {
-        GridRow {
-          Text("TNFs")
-            .frame(width: 40, alignment: .leading)
-            .foregroundStyle(.yellow)
-
-          Text("No TNFs present").foregroundStyle(.secondary)
-        }
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
     .textSelection(.enabled)
   }
 }
@@ -64,16 +69,19 @@ private struct HeaderView: View {
   var body: some View {
     
     GridRow {
-      Text("TNFs")
-        .frame(width: 40, alignment: .leading)
+      Group {
+        Text("TNFs")
+        Text("ID")
+      }
+      .frame(width: 80, alignment: .leading)
 
-      Text("ID")
-        .frame(width: 50, alignment: .leading)
-
-      Text("Frequency")
-      Text("Width")
-      Text("Depth")
-      Text("Permanent")
+      Group {
+        Text("Frequency")
+        Text("Width")
+        Text("Depth")
+        Text("Permanent")
+      }
+      .frame(width: 100, alignment: .trailing)
     }
     .foregroundStyle(.yellow)
   }
