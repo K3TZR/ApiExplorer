@@ -38,7 +38,6 @@ struct TnfSubView: View {
           GridRow {
             Group {
               Color.clear
-              //              .gridCellUnsizedAxes([.horizontal, .vertical])
               Text(tnf.id.formatted(.number))
             }
             .frame(width: 80, alignment: .leading)

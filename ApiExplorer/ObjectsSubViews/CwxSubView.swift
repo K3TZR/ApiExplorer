@@ -22,15 +22,18 @@ struct CwxSubView: View {
   var body: some View {
     let cwx = viewModel.api.cwx
     
-    Grid(alignment: .leading, horizontalSpacing: 40) {
+    Grid(alignment: .leading, horizontalSpacing: 0) {
       GridRow {
         Text("CWX")
-          .frame(width: labelWidth, alignment: .leading)
+          .frame(width: 80, alignment: .leading)
           .foregroundStyle(.yellow)
         
-        LabeledValue(label: "Delay", value: cwx.breakInDelay.formatted(), valueColor: .secondary)
-        ToggleRow(label: "QSK", isOn: cwx.qskEnabled, onText: "ON", offText: "OFF")
-        LabeledValue(label: "Speed", value: cwx.wpm.formatted(), valueColor: .secondary)
+        Group {
+          LabeledValue(label: "Delay", value: cwx.breakInDelay.formatted(), valueColor: .secondary)
+          ToggleRow(label: "QSK", isOn: cwx.qskEnabled, onText: "ON", offText: "OFF")
+          LabeledValue(label: "Speed", value: cwx.wpm.formatted(), valueColor: .secondary)
+        }
+        .frame(width: 80, alignment: .leading)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

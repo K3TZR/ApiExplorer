@@ -21,7 +21,7 @@ struct MeterSubView: View {
   private let labelWidth: CGFloat = 80
 
   var body: some View {
-    Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 5) {
+    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       HeadingView(labelWidth: labelWidth)
       ForEach(viewModel.api.meters.sorted(by: { $0.id < $1.id })) { meter in
         DetailView(meter: meter, labelWidth: labelWidth)
@@ -37,19 +37,31 @@ private struct HeadingView: View {
   var body: some View {
     GridRow {
       Text("METERS")
-        .frame(width: labelWidth, alignment: .leading)
+        .frame(width: 80, alignment: .leading)
         .accessibilityLabel("Meters column")
-
+      
       Text("ID")
+        .frame(width: 40, alignment: .leading)
+      
       Text("Group")
+        .frame(width: 100, alignment: .trailing)
+
       Text("Source")
+        .frame(width: 80, alignment: .trailing)
+
       Text("Name")
-      Text("Value")
-      Text("Units")
-      Text("Fps")
-      Text("Description")
+        .frame(width: 100, alignment: .trailing)
+
+      Group {
+        Text("Value")
+        Text("Units")
+        Text("Fps")
+      }
+      .frame(width: 80, alignment: .trailing)
+
+      Text("  Description")
+        .frame(alignment: .leading)
     }
-    .gridCellAnchor(.leading)
     .foregroundStyle(.yellow)
   }
 }
@@ -68,33 +80,47 @@ private struct DetailView: View {
   
   var body: some View {
     GridRow {
-      Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-        .frame(width: labelWidth)
-
+      
+      Color.clear
+        .frame(width: 80, alignment: .leading)
+      
       Text("\(meter.id)")
-        .monospacedDigit()
         .accessibilityLabel("ID: \(meter.id)")
+        .frame(width: 40, alignment: .trailing)
       
       Text(meter.group)
         .accessibilityLabel("Group: \(meter.group)")
+        .frame(width: 100, alignment: .trailing)
+        .monospacedDigit()
+      
       Text(meter.source)
         .accessibilityLabel("Source: \(meter.source)")
+        .frame(width: 80, alignment: .trailing)
+      
       Text(meter.name)
         .accessibilityLabel("Name: \(meter.name)")
-      Text(String(format: "%-4.2f", throttledValue))
-        .help("        range: \(String(format: "%-4.2f", meter.low)) to \(String(format: "%-4.2f", meter.high))")
-        .foregroundStyle(valueColor(meter.value, meter.low, meter.high))
-        .onReceive(meter.$value.throttle(for: 1, scheduler: RunLoop.main, latest: true)) { throttledValue = CGFloat($0) }
-        .monospacedDigit()
-        .accessibilityLabel("Value: \(meter.value)")
+        .frame(width: 100, alignment: .trailing)
       
-      Text(meter.units)
-        .accessibilityLabel("Units: \(meter.units)")
-      Text(String(format: "% 2d", meter.fps))
-        .monospacedDigit()
-        .accessibilityLabel("Frames per second: \(meter.fps)")
-      Text(meter.desc)
-        .gridColumnAlignment(.leading)
+      Group {
+        Text(String(format: "%-4.2f", throttledValue))
+          .help("        range: \(String(format: "%-4.2f", meter.low)) to \(String(format: "%-4.2f", meter.high))")
+          .foregroundStyle(valueColor(meter.value, meter.low, meter.high))
+          .onReceive(meter.$value.throttle(for: 1, scheduler: RunLoop.main, latest: true)) { throttledValue = CGFloat($0) }
+          .monospacedDigit()
+          .accessibilityLabel("Value: \(meter.value)")
+        
+        Text(meter.units)
+          .accessibilityLabel("Units: \(meter.units)")
+        Text(String(format: "% 2d", meter.fps))
+          .monospacedDigit()
+          .accessibilityLabel("Frames per second: \(meter.fps)")
+      }
+      .frame(width: 80, alignment: .trailing)
+      
+      Text("  " + meter.desc)
+        .lineLimit(1)
+        .truncationMode(.middle)
+        .frame(alignment: .trailing)
         .foregroundStyle(.secondary)
         .accessibilityLabel("Description: \(meter.desc)")
     }
