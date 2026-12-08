@@ -13,36 +13,36 @@ import ApiPackage
 // MARK: - View
 
 struct CwxSubView: View {
+  let labelWidth: CGFloat
 
   @Environment(ViewModel.self) var viewModel
   
-  // Consistent label width for alignment
-  private let labelWidth: CGFloat = 80
-  
+  // Consistent label widths for alignment
+  private let dataWidth: CGFloat = 80
+
   var body: some View {
     let cwx = viewModel.api.cwx
     
     Grid(alignment: .leading, horizontalSpacing: 0) {
       GridRow {
         Text("CWX")
-          .frame(width: 80, alignment: .leading)
+          .frame(width: labelWidth, alignment: .leading)
           .foregroundStyle(.yellow)
         
         Group {
-          LabeledValue(label: "Delay", value: cwx.breakInDelay.formatted(), valueColor: .secondary)
-          ToggleRow(label: "QSK", isOn: cwx.qskEnabled, onText: "ON", offText: "OFF")
-          LabeledValue(label: "Speed", value: cwx.wpm.formatted(), valueColor: .secondary)
+          LabeledView(label: "Delay", value: cwx.breakInDelay.formatted(), valueColor: .secondary)
+          ToggleView(label: "QSK", isOn: cwx.qskEnabled, onText: "ON", offText: "OFF")
+          LabeledView(label: "Speed", value: cwx.wpm.formatted(), valueColor: .secondary)
         }
-        .frame(width: 80, alignment: .leading)
+        .frame(width: dataWidth, alignment: .leading)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
 // MARK: - Helper Views
 
-private struct ToggleRow: View {
+private struct ToggleView: View {
   let label: String
   let isOn: Bool
   var onText: String = "Y"
@@ -63,7 +63,7 @@ private struct ToggleRow: View {
   }
 }
 
-private struct LabeledValue: View {
+private struct LabeledView: View {
   let label: String
   let value: String
   var valueColor: Color = .primary
@@ -87,7 +87,7 @@ private struct LabeledValue: View {
 // MARK: - Preview
 
 #Preview {
-  CwxSubView()
+  CwxSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
     .frame(width: 1250)
 }

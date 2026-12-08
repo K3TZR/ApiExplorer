@@ -13,42 +13,41 @@ import ApiPackage
 // MARK: - View
 
 struct AmplifierSubView: View {
+  let labelWidth: CGFloat
+  
   @Environment(ViewModel.self) private var viewModel
-
+  
   var body: some View {
     
     let amplifiers = viewModel.api.amplifiers
     
-    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
-      if !amplifiers.isEmpty {
-        HeadingView()
+    if amplifiers.isEmpty {
+      HStack(spacing: 0) {
+        Text("AMP")
+          .frame(width: labelWidth, alignment: .leading)
+          .accessibilityLabel("Amplifier column")
+          .foregroundStyle(.yellow)
+                
+        Text("----- NONE -----")
+          .foregroundStyle(.red)
+          .accessibilityLabel("None")
+      }
+    
+    } else {
+      Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
+        HeadingView(labelWidth: labelWidth)
         ForEach(amplifiers) { amplifier in
           AmplifierRowView(amplifier: amplifier)
         }
-        
-      } else {
-        GridRow {
-          Text("AMP")
-            .frame(width: 80, alignment: .leading)
-            .accessibilityLabel("Amplifier column")
-            .foregroundStyle(.yellow)
-
-          
-          Text("----- NONE -----")
-            .frame(width: 250, alignment: .leading)
-            .foregroundStyle(.red)
-            .accessibilityLabel("None")
-        }
       }
+      .textSelection(.enabled)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .textSelection(.enabled)
   }
 }
 
 private struct AmplifierRowView: View {
   let amplifier: Amplifier
-
+  
   var body: some View {
     GridRow {
       Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
@@ -70,12 +69,13 @@ private struct AmplifierRowView: View {
 }
 
 private struct HeadingView: View {
-
+  let labelWidth: CGFloat
+  
   var body: some View {
     
     GridRow {
       Text("AMPLIFIER")
-        .frame(width: 80, alignment: .leading)
+        .frame(width: labelWidth, alignment: .leading)
         .accessibilityLabel("Amplifier column")
       Text("ID")
         .accessibilityLabel("ID column")
@@ -96,7 +96,7 @@ private struct HeadingView: View {
 // MARK: - Preview
 
 #Preview {
-  AmplifierSubView()
+  AmplifierSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
     .frame(width: 1250)
 }

@@ -91,14 +91,16 @@ private struct DetailView: View {
   
   @Environment(ViewModel.self) var viewModel
   
+  private let labelWidth: CGFloat = 80
+  
   var body: some View {
     ScrollView([.vertical]) {
       VStack(alignment: .leading) {
 
-        if filters.contains(RadioObjectFilter.amplifiers.rawValue) {AmplifierSubView()}
-        if filters.contains(RadioObjectFilter.atu.rawValue) {AtuSubView(radio: radio)}
-        if filters.contains(RadioObjectFilter.bandSettings.rawValue) {BandSettingSubView()}
-        if filters.contains(RadioObjectFilter.cwx.rawValue) {CwxSubView()}
+        if filters.contains(RadioObjectFilter.amplifiers.rawValue) {AmplifierSubView(labelWidth: labelWidth)}
+        if filters.contains(RadioObjectFilter.atu.rawValue) {AtuSubView(labelWidth: labelWidth, radio: radio)}
+        if filters.contains(RadioObjectFilter.bandSettings.rawValue) {BandSettingSubView(labelWidth: labelWidth)}
+        if filters.contains(RadioObjectFilter.cwx.rawValue) {CwxSubView(labelWidth: labelWidth)}
         if filters.contains(RadioObjectFilter.equalizers.rawValue) {EqualizerSubView()}
         if filters.contains(RadioObjectFilter.gps.rawValue) {GpsSubView(radio: radio)}
         if filters.contains(RadioObjectFilter.interlocks.rawValue) {InterlockSubView()}

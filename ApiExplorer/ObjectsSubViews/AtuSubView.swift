@@ -13,24 +13,27 @@ import ApiPackage
 // MARK: - View
 
 struct AtuSubView: View {
+  let labelWidth: CGFloat
   let radio: Radio?
   
   @Environment(ViewModel.self) private var viewModel
   
   // Consistent label width for alignment across states
-  private let labelWidth: CGFloat = 80
-  
+//  private let labelWidth: CGFloat = 80
+  private let valueWidth: CGFloat = 160
+  private let statusWidth: CGFloat = 240
+
   var body: some View {
     Group {
-      if let radio {
-        if radio.atuPresent {
+//      if let radio {
+        if radio?.atuPresent != nil {
           atuContent
         } else {
           noAtuContent
         }
-      } else {
-        noRadioContent
-      }
+//      } else {
+//        noRadioContent
+//      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -42,7 +45,7 @@ struct AtuSubView: View {
     return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         Text("ATU")
-          .frame(width: 80, alignment: .leading)
+          .frame(width: labelWidth, alignment: .leading)
           .foregroundStyle(.yellow)
         
         Group {
@@ -50,38 +53,33 @@ struct AtuSubView: View {
           ToggleRow(label: "Memories Enabled", isOn: atu.memoriesEnabled)
           ToggleRow(label: "Using Memories", isOn: atu.usingMemory)
         }
-        .frame(width: 160, alignment: .leading)
+        .frame(width: valueWidth, alignment: .leading)
         
         LabeledValue(label: "Tune Status", value: atu.status.rawValue, valueColor: .secondary)
-          .frame(width: 240, alignment: .leading)
+          .frame(width: statusWidth, alignment: .leading)
       }
     }
   }
   
   private var noAtuContent: some View {
-    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-      GridRow {
-        Text("ATU")
-          .frame(width: 80, alignment: .leading)
-          .foregroundStyle(.yellow)
-        
-        Text("----- NONE -----")
-          .foregroundStyle(.red)
-          .frame(width: 250, alignment: .leading)
-      }
+    HStack(spacing:0) {
+      Text("ATU")
+        .frame(width: labelWidth, alignment: .leading)
+        .foregroundStyle(.yellow)
+      
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
     }
   }
   
   private var noRadioContent: some View {
-    Grid(alignment: .leading, horizontalSpacing: 40, verticalSpacing: 5) {
-      GridRow {
-        Text("ATU")
-          .frame(width: labelWidth, alignment: .leading)
-          .foregroundStyle(.yellow)
-        
-        Text("----- NO RADIO -----")
-          .foregroundStyle(.red)
-      }
+    HStack(spacing:0) {
+      Text("ATU")
+        .frame(width: labelWidth, alignment: .leading)
+        .foregroundStyle(.yellow)
+      
+      Text("----- NO RADIO -----")
+        .foregroundStyle(.red)
     }
   }
 }
@@ -132,7 +130,7 @@ private struct LabeledValue: View {
 // MARK: - Preview
 
 #Preview {
-  AtuSubView(radio: nil)
+  AtuSubView(labelWidth: 80, radio: nil)
     .environment(ViewModel(SettingsModel()))
     .frame(width: 1000)
 }

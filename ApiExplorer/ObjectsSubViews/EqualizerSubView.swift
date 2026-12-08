@@ -16,13 +16,15 @@ struct EqualizerSubView: View {
   
   @Environment(ViewModel.self) private var viewModel
   
+  private let columnWidth: CGFloat = 80
+
   var body: some View {
     
     let equalizers = viewModel.api.equalizers
     
     Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       
-      HeadingView()
+      HeadingView(columnWidth: columnWidth)
       
       ForEach(equalizers) { eq in
         GridRow {
@@ -30,7 +32,7 @@ struct EqualizerSubView: View {
             Color.clear
             Text(eq.id)
           }
-          .frame(width: 80, alignment: .leading)
+          .frame(width: columnWidth, alignment: .leading)
           
           Group {
             Text("\(eq.eqEnabled ? "ON" : "OFF")")
@@ -44,7 +46,7 @@ struct EqualizerSubView: View {
             Text(eq.hz4000.formatted(.number))
             Text(eq.hz8000.formatted(.number))
           }
-          .frame(width: 80, alignment: .trailing)
+          .frame(width: columnWidth, alignment: .trailing)
           .monospaced()
         }
       }
@@ -54,6 +56,7 @@ struct EqualizerSubView: View {
 }
 
 private struct HeadingView: View {
+  let columnWidth: CGFloat
   
   var body: some View {
     
@@ -62,7 +65,7 @@ private struct HeadingView: View {
         Text("EQ")
         Text("ID")
       }
-      .frame(width: 80, alignment: .leading)
+      .frame(width: columnWidth, alignment: .leading)
       
       Group {
         Text("Enabled")
@@ -75,7 +78,7 @@ private struct HeadingView: View {
         Text("4000 Hz")
         Text("8000 Hz")
       }
-      .frame(width: 80, alignment: .trailing)
+      .frame(width: columnWidth, alignment: .trailing)
     }
     .foregroundStyle(.yellow)
   }
