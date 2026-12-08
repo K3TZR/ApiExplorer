@@ -17,7 +17,6 @@ struct BandSettingSubView: View {
 
   @Environment(ViewModel.self) private var viewModel
   
-//  private let labelWidth: CGFloat = 80
   private let dataWidth: CGFloat = 85
 
   var body: some View {
@@ -34,9 +33,9 @@ struct BandSettingSubView: View {
       }
       
     } else {
-      Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
+      VStack(alignment: .leading, spacing: 0) {
         HeadingView(labelWidth: labelWidth, dataWidth: dataWidth)
-        BandSettingView(bandSettings: bandSettings, labelWidth: labelWidth, dataWidth: dataWidth)
+        DetailView(bandSettings: bandSettings, labelWidth: labelWidth, dataWidth: dataWidth)
       }
       .textSelection(.enabled)
     }
@@ -49,7 +48,7 @@ private struct HeadingView: View {
 
   var body: some View {
     
-    GridRow {
+    HStack(spacing:0) {
       Group {
         Text("BAND SET")
         Text("Band")
@@ -74,7 +73,7 @@ private struct HeadingView: View {
   }
 }
 
-private struct BandSettingView: View {
+private struct DetailView: View {
   var bandSettings: [BandSetting]
   let labelWidth: CGFloat
   let dataWidth: CGFloat
@@ -82,7 +81,7 @@ private struct BandSettingView: View {
   var body: some View {
 
     ForEach(bandSettings.sorted(by: { (Int($0.name) ?? 0) < (Int($1.name) ?? 0) })) { bandSetting in
-      GridRow {
+      HStack(spacing: 0) {
         Group {
           Color.clear
           Text(bandSetting.name)

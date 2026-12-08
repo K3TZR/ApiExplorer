@@ -109,7 +109,7 @@ private struct DetailView: View {
 // MARK: - Preview
 
 #Preview {
-  MeterSubView()
+  MeterSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
 
     .frame(width: 1000)

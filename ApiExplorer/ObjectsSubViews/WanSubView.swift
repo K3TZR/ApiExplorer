@@ -13,72 +13,38 @@ import ApiPackage
 // MARK: - View
 
 struct WanSubView: View {
-
+  let labelWidth: CGFloat
+  
   @Environment(ViewModel.self) private var viewModel
   
   var body: some View {
     
-    Grid(alignment: .leading, horizontalSpacing: 40, verticalSpacing: 0) {
-      GridRow {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 0) {
         Text("WAN")
-          .frame(width: 40, alignment: .leading)
+          .frame(width: labelWidth, alignment: .leading)
           .foregroundStyle(.yellow)
-        
-        HStack(spacing: 5) {
-          Text("Authenticated")
-          Text(viewModel.api.wan.radioAuthenticated ? "Y" : "N")
-            .foregroundStyle(viewModel.api.wan.radioAuthenticated ? .green : .red)
+        Group {
+          ToggleView(label: "Authenticated", isOn: viewModel.api.wan.radioAuthenticated)
+          ToggleView(label: "Server Connected", isOn: viewModel.api.wan.serverConnected)
+          LabeledView(label: "Public TLS Port", value: String(viewModel.api.wan.publicTlsPort))
+          LabeledView(label: "Public UDP Port", value: String(viewModel.api.wan.publicUdpPort))
         }
-        
-        HStack(spacing: 5) {
-          Text("Server Connected")
-          Text(viewModel.api.wan.serverConnected ? "Y" : "N")
-            .foregroundStyle(viewModel.api.wan.serverConnected ? .green : .red)
-        }
-        
-        HStack(spacing: 5) {
-          Text("Public TLS Port")
-          Text(viewModel.api.wan.publicTlsPort, format: .number)
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
-        }
-        
-        HStack(spacing: 5) {
-          Text("Public UDP Port")
-          Text(viewModel.api.wan.publicUdpPort, format: .number)
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
-        }
+        .frame(width: 200, alignment: .leading)
       }
       
-      GridRow {
+      HStack(spacing: 0) {
         Color.clear
-          .frame(width: 40)
+          .frame(width: labelWidth)
           .gridCellUnsizedAxes([.horizontal, .vertical])
-
-        HStack(spacing: 5) {
-          Text("Public Upnp TLS Port")
-          Text(viewModel.api.wan.publicUpnpTlsPort, format: .number)
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
+        Group {
+          LabeledView(label: "Public Upnp TLS Port", value: String(viewModel.api.wan.publicUpnpTlsPort))
+          LabeledView(label: "Public Upnp UDP Port", value: String(viewModel.api.wan.publicUpnpUdpPort))
+          ToggleView(label: "UPNP Supported", isOn: viewModel.api.wan.upnpSupported)
         }
-
-        HStack(spacing: 5) {
-          Text("Public Upnp UDP Port")
-          Text(viewModel.api.wan.publicUpnpUdpPort, format: .number)
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
-        }
-        
-        HStack(spacing: 5) {
-          Text("UPNP Supported")
-          Text(viewModel.api.wan.upnpSupported ? "Y" : "N")
-            .foregroundStyle(viewModel.api.wan.upnpSupported ? .green : .red)
-        }
+        .frame(width: 200, alignment: .leading)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .textSelection(.enabled)
   }
 }
 
@@ -86,7 +52,7 @@ struct WanSubView: View {
 // MARK: - Preview
 
 #Preview {
-  WanSubView()
+  WanSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)

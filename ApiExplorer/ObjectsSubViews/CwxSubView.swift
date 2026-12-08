@@ -23,8 +23,8 @@ struct CwxSubView: View {
   var body: some View {
     let cwx = viewModel.api.cwx
     
-    Grid(alignment: .leading, horizontalSpacing: 0) {
-      GridRow {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 0) {
         Text("CWX")
           .frame(width: labelWidth, alignment: .leading)
           .foregroundStyle(.yellow)
@@ -37,49 +37,6 @@ struct CwxSubView: View {
         .frame(width: dataWidth, alignment: .leading)
       }
     }
-  }
-}
-
-// MARK: - Helper Views
-
-private struct ToggleView: View {
-  let label: String
-  let isOn: Bool
-  var onText: String = "Y"
-  var offText: String = "N"
-  
-  var body: some View {
-    HStack(spacing: 5) {
-      Text(label)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-      Text(isOn ? onText : offText)
-        .foregroundStyle(isOn ? .green : .red)
-        .monospacedDigit()
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text(label))
-    .accessibilityValue(Text(isOn ? "On" : "Off"))
-  }
-}
-
-private struct LabeledView: View {
-  let label: String
-  let value: String
-  var valueColor: Color = .primary
-  
-  var body: some View {
-    HStack(spacing: 5) {
-      Text(label)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-      Text(value)
-        .foregroundStyle(valueColor)
-        .monospacedDigit()
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text(label))
-    .accessibilityValue(Text(value))
   }
 }
 

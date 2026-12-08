@@ -34,37 +34,39 @@ struct AmplifierSubView: View {
       }
     
     } else {
-      Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
+      VStack(alignment: .trailing, spacing: 0) {
         HeadingView(labelWidth: labelWidth)
-        ForEach(amplifiers) { amplifier in
-          AmplifierRowView(amplifier: amplifier)
-        }
+        DetailView(labelWidth: labelWidth, amplifiers: amplifiers)
       }
-      .textSelection(.enabled)
     }
   }
 }
 
-private struct AmplifierRowView: View {
-  let amplifier: Amplifier
+private struct DetailView: View {
+  let labelWidth: CGFloat
+  let amplifiers: [Amplifier]
   
   var body: some View {
-    GridRow {
-      Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-      Text(amplifier.id.hex)
-        .monospaced()
-        .accessibilityLabel("ID: \(amplifier.id.hex)")
-      Text(amplifier.model)
-        .accessibilityLabel("Model: \(amplifier.model)")
-      Text(amplifier.ip)
-        .accessibilityLabel("Address: \(amplifier.ip)")
-      Text(amplifier.port, format: .number)
-        .monospacedDigit()
-        .accessibilityLabel("Port: \(amplifier.port)")
-      Text(amplifier.state)
-        .accessibilityLabel("State: \(amplifier.state)")
+    ForEach(amplifiers) { amplifier in
+      HStack(spacing: 0) {
+        Color.clear
+          .frame(width: labelWidth)
+        Text(amplifier.id.hex)
+          .monospaced()
+          .accessibilityLabel("ID: \(amplifier.id.hex)")
+        Text(amplifier.model)
+          .accessibilityLabel("Model: \(amplifier.model)")
+        Text(amplifier.ip)
+          .accessibilityLabel("Address: \(amplifier.ip)")
+        Text(amplifier.port, format: .number)
+          .monospacedDigit()
+          .accessibilityLabel("Port: \(amplifier.port)")
+        Text(amplifier.state)
+          .accessibilityLabel("State: \(amplifier.state)")
+      }
+      .foregroundStyle(.secondary)
+      .textSelection(.enabled)
     }
-    .foregroundStyle(.secondary)
   }
 }
 

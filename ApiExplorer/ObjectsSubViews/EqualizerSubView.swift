@@ -13,59 +13,28 @@ import ApiPackage
 // MARK: - View
 
 struct EqualizerSubView: View {
-  
-  @Environment(ViewModel.self) private var viewModel
-  
-  private let columnWidth: CGFloat = 80
+  let labelWidth: CGFloat
 
   var body: some View {
-    
-    let equalizers = viewModel.api.equalizers
-    
-    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-      
-      HeadingView(columnWidth: columnWidth)
-      
-      ForEach(equalizers) { eq in
-        GridRow {
-          Group {
-            Color.clear
-            Text(eq.id)
-          }
-          .frame(width: columnWidth, alignment: .leading)
-          
-          Group {
-            Text("\(eq.eqEnabled ? "ON" : "OFF")")
-              .foregroundStyle(eq.eqEnabled ? .green : .red)
-            Text(eq.hz63.formatted(.number))
-            Text(eq.hz125.formatted(.number))
-            Text(eq.hz250.formatted(.number))
-            Text(eq.hz500.formatted(.number))
-            Text(eq.hz1000.formatted(.number))
-            Text(eq.hz2000.formatted(.number))
-            Text(eq.hz4000.formatted(.number))
-            Text(eq.hz8000.formatted(.number))
-          }
-          .frame(width: columnWidth, alignment: .trailing)
-          .monospaced()
-        }
-      }
+
+    VStack(alignment: .leading, spacing: 0) {
+      HeadingView(labelWidth: labelWidth)
+      DetailView(labelWidth: labelWidth)
     }
-    .textSelection(.enabled)
   }
 }
 
 private struct HeadingView: View {
-  let columnWidth: CGFloat
+  let labelWidth: CGFloat
   
   var body: some View {
     
-    GridRow {
+    HStack(spacing: 0) {
       Group {
         Text("EQ")
         Text("ID")
       }
-      .frame(width: columnWidth, alignment: .leading)
+      .frame(width: labelWidth, alignment: .leading)
       
       Group {
         Text("Enabled")
@@ -78,17 +47,55 @@ private struct HeadingView: View {
         Text("4000 Hz")
         Text("8000 Hz")
       }
-      .frame(width: columnWidth, alignment: .trailing)
+      .frame(width: labelWidth, alignment: .trailing)
     }
     .foregroundStyle(.yellow)
   }
 }
 
+private struct DetailView: View {
+  let labelWidth: CGFloat
+
+  @Environment(ViewModel.self) private var viewModel
+  
+  var body: some View {
+    let equalizers = viewModel.api.equalizers
+    
+    ForEach(equalizers) { eq in
+      HStack(spacing: 0) {
+        Group {
+          Color.clear
+          Text(eq.id)
+        }
+        .frame(width: labelWidth, alignment: .leading)
+        
+        Group {
+          Text("\(eq.eqEnabled ? "ON" : "OFF")")
+            .foregroundStyle(eq.eqEnabled ? .green : .red)
+          Text(eq.hz63.formatted(.number))
+          Text(eq.hz125.formatted(.number))
+          Text(eq.hz250.formatted(.number))
+          Text(eq.hz500.formatted(.number))
+          Text(eq.hz1000.formatted(.number))
+          Text(eq.hz2000.formatted(.number))
+          Text(eq.hz4000.formatted(.number))
+          Text(eq.hz8000.formatted(.number))
+        }
+        .frame(width: labelWidth, alignment: .trailing)
+        .monospaced()
+      }
+    }
+    .textSelection(.enabled)
+  }
+}
+    
+
+
 // ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  EqualizerSubView()
+  EqualizerSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)

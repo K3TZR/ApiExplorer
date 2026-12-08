@@ -13,19 +13,20 @@ import ApiPackage
 // MARK: - View
 
 struct UsbCableSubView: View {
+  let labelWidth: CGFloat
 
   @Environment(ViewModel.self) private var viewModel
   
 
   var body: some View {
     
-    Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 0) {
+    VStack(alignment: .trailing, spacing: 0) {
 //      if viewModel.api.usbCables.count > 0 {
 //        HeaderView()
 
-        GridRow {
+      HStack(spacing: 0) {
           Text("UsbCables")
-            .frame(width: 70, alignment: .leading)
+            .frame(width: labelWidth, alignment: .leading)
             .foregroundStyle(.yellow)
 
           Text("----- NOT IMPLEMENTED -----").foregroundColor(.red)
@@ -54,17 +55,17 @@ struct UsbCableSubView: View {
 //        }
 //      }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
-private struct HeaderView: View {
+private struct HeadingView: View {
+  let labelWidth: CGFloat
 
   var body: some View {
     
     GridRow {
       Text("USB Cables")
-        .frame(width: 70, alignment: .leading)
+        .frame(width: labelWidth, alignment: .leading)
 
       Text("Name")
         .frame(width: 50, alignment: .leading)
@@ -81,7 +82,7 @@ private struct HeaderView: View {
 // MARK: - Preview
 
 #Preview {
-  UsbCableSubView()
+  UsbCableSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)

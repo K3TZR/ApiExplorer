@@ -9,10 +9,10 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct TnfSubView: View {
+  let labelWidth: CGFloat
 
   @Environment(ViewModel.self) private var viewModel
   
@@ -20,59 +20,36 @@ struct TnfSubView: View {
     
     let tnfs = viewModel.api.tnfs.sorted { $0.frequency < $1.frequency }
     
-    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
       if tnfs.isEmpty {
-        GridRow {
+        HStack(spacing: 0) {
           Text("TNFs")
-            .frame(width: 80, alignment: .leading)
+            .frame(width: labelWidth, alignment: .leading)
             .foregroundStyle(.yellow)
 
           Text("----- NONE -----")
             .foregroundStyle(.red)
             .frame(width: 250, alignment: .leading)
         }
+        
       } else {
-        HeaderView()
-        
-        ForEach(tnfs, id: \.id) { tnf in
-          GridRow {
-            Group {
-              Color.clear
-              Text(tnf.id.formatted(.number))
-            }
-            .frame(width: 80, alignment: .leading)
-
-            Group {
-              Text(tnf.frequency, format: .number)
-              Text(tnf.width, format: .number)
-              Text(tnf.depth.rawValue)
-              Text(tnf.permanent ? "Y" : "N")
-                .foregroundStyle(tnf.permanent ? .green : .red)
-            }
-            .frame(width: 100, alignment: .trailing)
-            .monospaced()
-
-          }
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel("ID \(tnf.id), Frequency \(tnf.frequency), Width \(tnf.width), Depth \(tnf.depth.rawValue), Permanent \(tnf.permanent ? "yes" : "no")")
+        VStack(alignment: .leading, spacing: 0) {
+          HeaderView(labelWidth: labelWidth)
+          DetailView(labelWidth: labelWidth, tnfs: tnfs)
         }
-        
       }
-    }
-    .textSelection(.enabled)
   }
 }
 
 private struct HeaderView: View {
-
+  let labelWidth: CGFloat
   var body: some View {
     
-    GridRow {
+    HStack(spacing: 0) {
       Group {
         Text("TNFs")
         Text("ID")
       }
-      .frame(width: 80, alignment: .leading)
+      .frame(width: labelWidth, alignment: .leading)
 
       Group {
         Text("Frequency")
@@ -86,11 +63,42 @@ private struct HeaderView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
+private struct DetailView: View {
+  let labelWidth: CGFloat
+  let tnfs: [Tnf]
+  
+  var body: some View {
+    
+    ForEach(tnfs) { tnf in
+      HStack(spacing: 0) {
+        Group {
+          Color.clear
+          Text(tnf.id.formatted(.number))
+        }
+        .frame(width: labelWidth, alignment: .trailing)
+
+        Group {
+          Text(tnf.frequency, format: .number)
+          Text(tnf.width, format: .number)
+          Text(tnf.depth.rawValue)
+          Text(tnf.permanent ? "Y" : "N")
+            .foregroundStyle(tnf.permanent ? .green : .red)
+        }
+        .frame(width: 100, alignment: .trailing)
+        .monospaced()
+
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("ID \(tnf.id), Frequency \(tnf.frequency), Width \(tnf.width), Depth \(tnf.depth.rawValue), Permanent \(tnf.permanent ? "yes" : "no")")
+    }
+    .textSelection(.enabled)
+  }
+}
+
 // MARK: - Preview
 
 #Preview {
-  TnfSubView()    
+  TnfSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)

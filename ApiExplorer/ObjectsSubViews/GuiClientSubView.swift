@@ -66,7 +66,7 @@ struct GuiClientSubView: View {
           .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
           
           if viewMode != .messages {
-            GuiClientDetailView(filters: viewModel.settings.stationObjectFilters, handle: guiClient.handle.handle!)
+            DetailView(filters: viewModel.settings.stationObjectFilters, handle: guiClient.handle.handle!)
             
             if radio.guiClients.last != guiClient {
               Divider()
@@ -83,7 +83,7 @@ struct GuiClientSubView: View {
   }
 }
 
-private struct GuiClientDetailView: View {
+private struct DetailView: View {
   let filters: Set<String>
   let handle: UInt32
   

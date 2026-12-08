@@ -14,60 +14,42 @@ import ApiPackage
 
 struct GpsSubView: View {
   let radio: Radio?
-
+  let labelWidth: CGFloat
+  
   @Environment(ViewModel.self) var viewModel
   
   // Consistent label width for alignment
-  private let labelWidth: CGFloat = 80
   
   var body: some View {
-    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-      if let radio {
-        if radio.gpsPresent {
-          headerRow
-          let gps = viewModel.api.gps
-          GridRow {
-            Color.clear
-              .gridCellUnsizedAxes([.horizontal, .vertical])
-              .frame(width: 80, alignment: .leading)
-            
-            Group {
-              LabeledValue(label: "Altitude", value: gps.altitude, valueColor: .secondary)
-              LabeledValue(label: "Frequency Error", value: gps.frequencyError.formatted(.percent.precision(.fractionLength(4))), valueColor: .secondary)
-              LabeledValue(label: "Grid", value: gps.grid, valueColor: .secondary)
-              LabeledValue(label: "Latitude", value: gps.latitude, valueColor: .secondary)
-              LabeledValue(label: "Longitude", value: gps.longitude, valueColor: .secondary)
-              LabeledValue(label: "Speed", value: gps.speed, valueColor: .secondary)
-              LabeledValue(label: "Time", value: gps.time, valueColor: .secondary)
-              LabeledValue(label: "Track", value: gps.track.formatted(.percent.precision(.fractionLength(4))), valueColor: .secondary)
-              ToggleRow(label: "Tracked", isOn: gps.tracked, onText: "Y", offText: "N")
-              ToggleRow(label: "Visible", isOn: gps.visible, onText: "Y", offText: "N")
-            }
-            .frame(width: 80, alignment: .trailing)
-          }
-          
-        } else {
-          GridRow {
-            Text("GPS")
-              .frame(width: 80, alignment: .leading)
-              .accessibilityLabel("Amplifier column")
-              .foregroundStyle(.yellow)
-
-            Text("----- NOT INSTALLED -----")
-              .frame(width: 250, alignment: .leading)
-              .foregroundStyle(.red)
-              .accessibilityLabel("Not installed")
-          }
-        }
+    if radio?.gpsPresent == nil {
+      HStack(spacing: 0) {
+        Text("GPS")
+          .frame(width: labelWidth, alignment: .leading)
+          .accessibilityLabel("Amplifier column")
+          .foregroundStyle(.yellow)
+        
+        Text("----- NOT INSTALLED -----")
+          .frame(alignment: .leading)
+          .foregroundStyle(.red)
+          .accessibilityLabel("Not installed")
       }
+      
+    } else {
+      HeadingView(labelWidth: labelWidth)
+      DetailView(labelWidth: labelWidth, gps: viewModel.api.gps)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
+}
+
+
+private struct HeadingView: View {
+  let labelWidth: CGFloat
   
-  private var headerRow: some View {
-    GridRow {
+  var body: some View {
+    
+    HStack(spacing: 0) {
       Text("GPS")
-        .frame(width: 80, alignment: .leading)
+        .frame(width: labelWidth, alignment: .leading)
       
       Group {
         Text("Altitude")
@@ -87,46 +69,32 @@ struct GpsSubView: View {
   }
 }
 
-// MARK: - Helper Views
 
-private struct ToggleRow: View {
-  let label: String
-  let isOn: Bool
-  var onText: String = "Y"
-  var offText: String = "N"
-  
-  var body: some View {
-    HStack(spacing: 5) {
-      Text(label)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-      Text(isOn ? onText : offText)
-        .foregroundStyle(isOn ? .green : .red)
-        .monospacedDigit()
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text(label))
-    .accessibilityValue(Text(isOn ? "Yes" : "No"))
-  }
-}
+private struct DetailView: View {
+  let labelWidth: CGFloat
+  let gps: Gps
 
-private struct LabeledValue: View {
-  let label: String
-  let value: String
-  var valueColor: Color = .primary
-  
   var body: some View {
-    HStack(spacing: 5) {
-      Text(label)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-      Text(value)
-        .foregroundStyle(valueColor)
-        .monospacedDigit()
+    
+    HStack(spacing: 0) {
+      Color.clear
+        .gridCellUnsizedAxes([.horizontal, .vertical])
+        .frame(width: labelWidth, alignment: .leading)
+      
+      Group {
+        LabeledView(label: "Altitude", value: gps.altitude, valueColor: .secondary)
+        LabeledView(label: "Frequency Error", value: gps.frequencyError.formatted(.percent.precision(.fractionLength(4))), valueColor: .secondary)
+        LabeledView(label: "Grid", value: gps.grid, valueColor: .secondary)
+        LabeledView(label: "Latitude", value: gps.latitude, valueColor: .secondary)
+        LabeledView(label: "Longitude", value: gps.longitude, valueColor: .secondary)
+        LabeledView(label: "Speed", value: gps.speed, valueColor: .secondary)
+        LabeledView(label: "Time", value: gps.time, valueColor: .secondary)
+        LabeledView(label: "Track", value: gps.track.formatted(.percent.precision(.fractionLength(4))), valueColor: .secondary)
+        ToggleView(label: "Tracked", isOn: gps.tracked, onText: "Y", offText: "N")
+        ToggleView(label: "Visible", isOn: gps.visible, onText: "Y", offText: "N")
+      }
+      .frame(width: 80, alignment: .trailing)
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text(label))
-    .accessibilityValue(Text(value))
   }
 }
 
@@ -134,8 +102,8 @@ private struct LabeledValue: View {
 // MARK: - Preview
 
 #Preview {
-  GpsSubView(radio: nil)
+  GpsSubView(radio: nil, labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
-
+  
     .frame(width: 1000)
 }

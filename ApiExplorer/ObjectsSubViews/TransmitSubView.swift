@@ -9,172 +9,93 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct TransmitSubView: View {
+  let labelWidth: CGFloat
   
   @Environment(ViewModel.self) var viewModel
   
   var body: some View {
     Group {
       let transmit = viewModel.api.transmit
-      Grid(alignment: .leading, horizontalSpacing: 30, verticalSpacing: 0) {
-        header
-        TransmitView(transmit: transmit)
-        CwView(transmit: transmit)
+      VStack(alignment: .leading, spacing: 0) {
+        HeadingView(labelWidth: labelWidth)
+        TransmitView(labelWidth: labelWidth, transmit: transmit)
+        CwView(labelWidth: labelWidth, transmit: transmit)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .textSelection(.enabled)
   }
+}
+
+private struct HeadingView: View {
+  let labelWidth: CGFloat
   
-  @ViewBuilder
-  private var header: some View {
-    GridRow {
-      Text("Xmit")
-        .frame(width: 50, alignment: .leading)
+  var body: some View {
+    
+    HStack(spacing: 0) {
+      Text("Transmit")
+        .frame(width: labelWidth, alignment: .leading)
         .foregroundStyle(.yellow)
       Text("Mode")
         .foregroundStyle(.yellow)
-      Color.clear
-      Color.clear
-      Color.clear
-      Color.clear
-      Color.clear
-      Color.clear
-      Color.clear
-      Color.clear
     }
   }
 }
 
 private struct TransmitView: View {
-  var transmit: Transmit
-  
-  @ViewBuilder
-  private func onOffBadge(_ isOn: Bool) -> some View {
-    Text(isOn ? "ON" : "OFF")
-      .foregroundStyle(isOn ? .green : .red)
-      .accessibilityLabel(isOn ? "On" : "Off")
-  }
+  let labelWidth: CGFloat
+  let transmit: Transmit
   
   var body: some View {
     
-    GridRow {
+    HStack(spacing: 0) {
       Color.clear
-        .frame(width: 50, alignment: .leading)
+        .frame(width: labelWidth, alignment: .leading)
       
-      Text("PHONE")
-        .frame(width: 50, alignment: .leading)
-
-      HStack(spacing: 6) {
-        Text("Compander")
-        onOffBadge(transmit.companderEnabled)
+      Group {
+        Text("PHONE")
+        ToggleView(label: "Compander", isOn: transmit.companderEnabled)
+        ToggleView(label: "Processor", isOn: transmit.speechProcessorEnabled)
+        ToggleView(label: "Monitor", isOn: transmit.txMonitorEnabled)
+        ToggleView(label: "Mic Acc", isOn: transmit.micAccEnabled)
+        ToggleView(label: "Dax", isOn: transmit.daxEnabled)
+        ToggleView(label: "Vox", isOn: transmit.voxEnabled)
+        LabeledView(label: "Vox Delay", value: String(transmit.voxDelay))
+        LabeledView(label: "Vox Level", value: String(transmit.voxLevel))
       }
-
-      HStack(spacing: 6) {
-        Text("Processor")
-        onOffBadge(transmit.speechProcessorEnabled)
-      }
-
-      HStack(spacing: 6) {
-        Text("Monitor")
-        onOffBadge(transmit.txMonitorEnabled)
-      }
-
-      HStack(spacing: 6) {
-        Text("Mic Acc")
-        onOffBadge(transmit.micAccEnabled)
-      }
-
-      HStack(spacing: 6) {
-        Text("Dax")
-        onOffBadge(transmit.daxEnabled)
-      }
-
-      HStack(spacing: 6) {
-        Text("Vox")
-        onOffBadge(transmit.voxEnabled)
-      }
-
-      HStack(spacing: 6) {
-        Text("Vox Delay")
-        Text(transmit.voxDelay, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-      }
-
-      HStack(spacing: 6) {
-        Text("Vox Level")
-        Text(transmit.voxLevel, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-      }
+      .frame(width: 100, alignment: .leading)
     }
   }
 }
 
 private struct CwView: View {
+  let labelWidth: CGFloat
   var transmit: Transmit
-  
-  @ViewBuilder
-  private func onOffBadge(_ isOn: Bool) -> some View {
-    Text(isOn ? "ON" : "OFF")
-      .foregroundStyle(isOn ? .green : .red)
-      .accessibilityLabel(isOn ? "On" : "Off")
-  }
   
   var body: some View {
     
-    GridRow {
+    HStack(spacing: 0) {
       Color.clear
-        .frame(width: 50, alignment: .leading)
+        .frame(width: labelWidth)
       
-      Text("CW")
-        .frame(width: 50, alignment: .leading)
-
-      HStack(spacing: 6) {
-        Text("Sidetone")
-        onOffBadge(transmit.cwSidetoneEnabled)
+      Group {
+        Text("CW")
+        ToggleView(label: "Sidetone", isOn: transmit.cwSidetoneEnabled)
+        LabeledView(label: "Level", value: String(transmit.cwMonitorGain))
+        LabeledView(label: "Pan", value: String(transmit.cwMonitorPan))
+        LabeledView(label: "Pitch", value: String(transmit.cwPitch))
+        LabeledView(label: "Speed", value: String(transmit.cwSpeed))
       }
-
-      HStack(spacing: 6) {
-        Text("Level")
-        Text(transmit.cwMonitorGain, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-      }
-
-      HStack(spacing: 6) {
-        Text("Pan")
-        Text(transmit.cwMonitorPan, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-      }
-
-      HStack(spacing: 6) {
-        Text("Pitch")
-        Text(transmit.cwPitch, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-      }
-
-      HStack(spacing: 6) {
-        Text("Speed")
-        Text(transmit.cwSpeed, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-      }
+      .frame(width: 100, alignment: .leading)
     }
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  TransmitSubView()
+  TransmitSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)
