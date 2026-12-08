@@ -104,7 +104,7 @@ private struct DetailView: View {
         if filters.contains(RadioObjectFilter.equalizers.rawValue) {EqualizerSubView()}
         if filters.contains(RadioObjectFilter.gps.rawValue) {GpsSubView(radio: radio)}
         if filters.contains(RadioObjectFilter.interlocks.rawValue) {InterlockSubView()}
-        if filters.contains(RadioObjectFilter.memories.rawValue) {MemorySubView()}
+        if filters.contains(RadioObjectFilter.memories.rawValue) {MemorySubView(labelWidth: labelWidth)}
         if filters.contains(RadioObjectFilter.meters.rawValue) {MeterSubView()}
         if filters.contains(RadioObjectFilter.streams.rawValue) {StreamSubView()}
         if filters.contains(RadioObjectFilter.profiles.rawValue) {ProfileSubView()}
