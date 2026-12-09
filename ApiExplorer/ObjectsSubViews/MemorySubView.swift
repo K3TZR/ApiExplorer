@@ -13,12 +13,9 @@ import ApiPackage
 
 struct MemorySubView: View {
   let labelWidth: CGFloat
-  
-  @Environment(ViewModel.self) var viewModel
+  let memories: [Memory]
   
   var body: some View {
-    
-    let memories = viewModel.api.memories
     
     if memories.isEmpty {
       HStack(spacing: 0) {
@@ -32,17 +29,14 @@ struct MemorySubView: View {
       
     } else {
       VStack(alignment: .trailing, spacing: 0) {
-        HeadingView(labelWidth: labelWidth)
-        DetailView(labelWidth: labelWidth, memories: memories)
+        HeadingView
+        DetailView
       }
     }
   }
-}
-
-private struct HeadingView: View {
-  let labelWidth: CGFloat
   
-  var body: some View {
+  @ViewBuilder
+  private var HeadingView: some View {
     HStack(spacing: 0) {
       
       Group {
@@ -85,13 +79,10 @@ private struct HeadingView: View {
     }
     .foregroundStyle(.yellow)
   }
-}
-
-private struct DetailView: View {
-  let labelWidth: CGFloat
-  let memories: [Memory]
   
-  var body: some View {
+  
+  @ViewBuilder
+  private var DetailView: some View {
     ForEach(memories.sorted(by: { $0.id < $1.id })) { memory in
       HStack(spacing: 0) {
         Group {
@@ -152,7 +143,7 @@ private struct DetailView: View {
 // MARK: - Preview
 
 #Preview {
-  MemorySubView(labelWidth: 80)
+  MemorySubView(labelWidth: 80, memories: [])
     .environment(ViewModel(SettingsModel()))
   
     .frame(width: 1250)

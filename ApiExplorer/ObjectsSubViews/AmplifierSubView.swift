@@ -9,17 +9,13 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct AmplifierSubView: View {
   let labelWidth: CGFloat
-  
-  @Environment(ViewModel.self) private var viewModel
+  let amplifiers: [Amplifier]
   
   var body: some View {
-    
-    let amplifiers = viewModel.api.amplifiers
     
     if amplifiers.isEmpty {
       HStack(spacing: 0) {
@@ -35,18 +31,34 @@ struct AmplifierSubView: View {
     
     } else {
       VStack(alignment: .trailing, spacing: 0) {
-        HeadingView(labelWidth: labelWidth)
-        DetailView(labelWidth: labelWidth, amplifiers: amplifiers)
+        headingView
+        detailView
       }
     }
   }
-}
 
-private struct DetailView: View {
-  let labelWidth: CGFloat
-  let amplifiers: [Amplifier]
-  
-  var body: some View {
+  @ViewBuilder
+  private var headingView: some View {
+    GridRow {
+      Text("AMPLIFIER")
+        .frame(width: labelWidth, alignment: .leading)
+        .accessibilityLabel("Amplifier column")
+      Text("ID")
+        .accessibilityLabel("ID column")
+      Text("Model")
+        .accessibilityLabel("Model column")
+      Text("Address")
+        .accessibilityLabel("Address column")
+      Text("Port")
+        .accessibilityLabel("Port column")
+      Text("State")
+        .accessibilityLabel("State column")
+    }
+    .gridCellAnchor(.leading)
+  }
+
+  @ViewBuilder
+  private var detailView: some View {
     ForEach(amplifiers) { amplifier in
       HStack(spacing: 0) {
         Color.clear
@@ -70,35 +82,10 @@ private struct DetailView: View {
   }
 }
 
-private struct HeadingView: View {
-  let labelWidth: CGFloat
-  
-  var body: some View {
-    
-    GridRow {
-      Text("AMPLIFIER")
-        .frame(width: labelWidth, alignment: .leading)
-        .accessibilityLabel("Amplifier column")
-      Text("ID")
-        .accessibilityLabel("ID column")
-      Text("Model")
-        .accessibilityLabel("Model column")
-      Text("Address")
-        .accessibilityLabel("Address column")
-      Text("Port")
-        .accessibilityLabel("Port column")
-      Text("State")
-        .accessibilityLabel("State column")
-    }
-    .gridCellAnchor(.leading)
-  }
-}
-
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  AmplifierSubView(labelWidth: 80)
+  AmplifierSubView(labelWidth: 80, amplifiers: [])
     .environment(ViewModel(SettingsModel()))
     .frame(width: 1250)
 }

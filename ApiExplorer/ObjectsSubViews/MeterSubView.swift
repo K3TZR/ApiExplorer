@@ -15,20 +15,18 @@ import ApiPackage
 
 struct MeterSubView: View {
   let labelWidth: CGFloat
-
+  let meters: [Meter]
+  
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HeadingView(labelWidth: labelWidth)
-      DetailView(labelWidth: labelWidth)
+      HeadingView
+      DetailView
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
-}
-
-private struct HeadingView: View {
-  let labelWidth: CGFloat
   
-  var body: some View {
+  @ViewBuilder
+  private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("METERS")
         .frame(width: labelWidth, alignment: .leading)
@@ -39,42 +37,33 @@ private struct HeadingView: View {
       
       Text("Group")
         .frame(width: 100, alignment: .trailing)
-
+      
       Text("Source")
         .frame(width: 80, alignment: .trailing)
-
+      
       Text("Name")
         .frame(width: 100, alignment: .trailing)
-
+      
       Group {
         Text("Value")
         Text("Units")
         Text("Fps")
       }
       .frame(width: 80, alignment: .trailing)
-
+      
       Text("  Description")
         .frame(alignment: .leading)
     }
     .foregroundStyle(.yellow)
   }
-}
-
-private struct DetailView: View {
-  let labelWidth: CGFloat
   
-  @Environment(ViewModel.self) private var viewModel
   
-  func valueColor(_ value: Float, _ low: Float, _ high: Float) -> Color {
-    if value > high { return .red }
-    if value < low { return .yellow }
-    return .green
-  }
-  
-  @State var throttledValue: CGFloat = 0.0
-  
-  var body: some View {
-    ForEach(viewModel.api.meters.sorted(by: { $0.id < $1.id })) { meter in
+  @ViewBuilder
+  private var DetailView: some View {
+    
+    @State var throttledValue: CGFloat = 0.0
+    
+    ForEach(meters.sorted(by: { $0.id < $1.id })) { meter in
       HStack(spacing: 0) {
         
         Color.clear
@@ -100,7 +89,7 @@ private struct DetailView: View {
         Group {
           Text(String(format: "%-4.2f", throttledValue))
             .help("        range: \(String(format: "%-4.2f", meter.low)) to \(String(format: "%-4.2f", meter.high))")
-            .foregroundStyle(valueColor(meter.value, meter.low, meter.high))
+            .foregroundStyle(meter.value > meter.high ? .red : .green)
             .onReceive(meter.$value.throttle(for: 1, scheduler: RunLoop.main, latest: true)) { throttledValue = CGFloat($0) }
             .monospacedDigit()
             .accessibilityLabel("Value: \(meter.value)")
@@ -124,12 +113,11 @@ private struct DetailView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  MeterSubView(labelWidth: 80)
+  MeterSubView(labelWidth: 80, meters: [])
     .environment(ViewModel(SettingsModel()))
-
+  
     .frame(width: 1000)
 }

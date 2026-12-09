@@ -9,26 +9,23 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct EqualizerSubView: View {
   let labelWidth: CGFloat
-
-  var body: some View {
-
-    VStack(alignment: .leading, spacing: 0) {
-      HeadingView(labelWidth: labelWidth)
-      DetailView(labelWidth: labelWidth)
-    }
-  }
-}
-
-private struct HeadingView: View {
-  let labelWidth: CGFloat
+  let equalizers: [Equalizer]
   
   var body: some View {
     
+    VStack(alignment: .leading, spacing: 0) {
+      HeadingView
+      DetailView
+    }
+  }
+  
+  
+  @ViewBuilder
+  private var HeadingView: some View {
     HStack(spacing: 0) {
       Group {
         Text("EQ")
@@ -51,15 +48,10 @@ private struct HeadingView: View {
     }
     .foregroundStyle(.yellow)
   }
-}
-
-private struct DetailView: View {
-  let labelWidth: CGFloat
-
-  @Environment(ViewModel.self) private var viewModel
   
-  var body: some View {
-    let equalizers = viewModel.api.equalizers
+  
+  @ViewBuilder
+  private var DetailView: some View {
     
     ForEach(equalizers) { eq in
       HStack(spacing: 0) {
@@ -85,17 +77,13 @@ private struct DetailView: View {
         .monospaced()
       }
     }
-    .textSelection(.enabled)
   }
 }
-    
 
-
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  EqualizerSubView(labelWidth: 80)
+  EqualizerSubView(labelWidth: 80, equalizers: [])
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)

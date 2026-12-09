@@ -9,36 +9,53 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct AtuSubView: View {
   let labelWidth: CGFloat
   let radio: Radio?
-  
-  @Environment(ViewModel.self) private var viewModel
-  
-  // Consistent label width for alignment across states
-  private let valueWidth: CGFloat = 160
-  private let statusWidth: CGFloat = 240
-  
+    
   var body: some View {
     Group {
-      if radio?.atuPresent != nil {
-        detailView
+      if radio?.atuPresent == nil {
+        notInstalledView(labelWidth: labelWidth)
       } else {
-        atuNotInstalled
+        detailView(labelWidth: labelWidth)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
+}
   
-  // MARK: - Sections
-  
-  private var detailView: some View {
-    let atu = viewModel.api.atu
+private struct notInstalledView: View {
+  let labelWidth: CGFloat
+
+  var body: some View {
     
-    return HStack(spacing: 0) {
+    HStack(spacing:0) {
+      Text("ATU")
+        .frame(width: labelWidth, alignment: .leading)
+        .foregroundStyle(.yellow)
+      
+      Text("----- NOT INSTALLED -----")
+        .foregroundStyle(.red)
+    }
+  }
+}
+
+private struct detailView: View {
+  let labelWidth: CGFloat
+
+  @Environment(ViewModel.self) private var viewModel
+
+  private let valueWidth: CGFloat = 160
+  private let statusWidth: CGFloat = 240
+
+  var body: some View {
+
+    let atu = viewModel.api.atu
+
+    HStack(spacing: 0) {
       Text("ATU")
         .frame(width: labelWidth, alignment: .leading)
         .foregroundStyle(.yellow)
@@ -54,20 +71,8 @@ struct AtuSubView: View {
         .frame(width: statusWidth, alignment: .leading)
     }
   }
-  
-  private var atuNotInstalled: some View {
-    HStack(spacing:0) {
-      Text("ATU")
-        .frame(width: labelWidth, alignment: .leading)
-        .foregroundStyle(.yellow)
-      
-      Text("----- NOT INSTALLED -----")
-        .foregroundStyle(.red)
-    }
-  }
 }
   
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {

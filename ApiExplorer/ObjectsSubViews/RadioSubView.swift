@@ -39,9 +39,9 @@ struct RadioSubView: View {
               .accessibilityLabel("Nickname: \(radio.packet.nickname)")
             
             LabeledView(label: "Model", value: radio.packet.model)
-//            LabeledView(label: "ip", value: radio.packet.publicIp, alignTrailing: true)
             LabeledView(label: "ip", value: radio.packet.publicIp)
-//            LabeledView(label: "FW", value: radio.packet.version, valueStyle: radio.alpha ? .red : .secondary)
+            LabeledView(label: "FW", value: radio.packet.version)
+              .foregroundStyle( radio.alpha ? .red : .secondary)
             LabeledView(label: "FW", value: radio.packet.version)
             LabeledView(label: "Serial", value: radio.packet.serial)
               .gridCellColumns(2)
@@ -91,15 +91,22 @@ private struct DetailView: View {
     ScrollView([.vertical]) {
       VStack(alignment: .leading, spacing: 4) {
 
-        if filters.contains(RadioObjectFilter.amplifiers.rawValue) {AmplifierSubView(labelWidth: labelWidth)}
+        if filters.contains(RadioObjectFilter.amplifiers.rawValue) {
+          AmplifierSubView(labelWidth: labelWidth, amplifiers: viewModel.api.amplifiers)}
         if filters.contains(RadioObjectFilter.atu.rawValue) {AtuSubView(labelWidth: labelWidth, radio: radio)}
-        if filters.contains(RadioObjectFilter.bandSettings.rawValue) {BandSettingSubView(labelWidth: labelWidth)}
+        if filters.contains(RadioObjectFilter.bandSettings.rawValue) {
+          BandSettingSubView(labelWidth: labelWidth, bandSettings: viewModel.api.bandSettings)}
         if filters.contains(RadioObjectFilter.cwx.rawValue) {CwxSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.equalizers.rawValue) {EqualizerSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.gps.rawValue) {GpsSubView(radio: radio, labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.interlocks.rawValue) {InterlockSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.memories.rawValue) {MemorySubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.meters.rawValue) {MeterSubView(labelWidth: labelWidth)}
+        if filters.contains(RadioObjectFilter.equalizers.rawValue) {
+          EqualizerSubView(labelWidth: labelWidth, equalizers: viewModel.api.equalizers)}
+        if filters.contains(RadioObjectFilter.gps.rawValue) {
+          GpsSubView(labelWidth: labelWidth, radio: radio, gps: viewModel.api.gps)}
+        if filters.contains(RadioObjectFilter.interlocks.rawValue) {
+          InterlockSubView(labelWidth: labelWidth, interlock: viewModel.api.interlock)}
+        if filters.contains(RadioObjectFilter.memories.rawValue) {
+          MemorySubView(labelWidth: labelWidth, memories: viewModel.api.memories)}
+        if filters.contains(RadioObjectFilter.meters.rawValue) {
+          MeterSubView(labelWidth: labelWidth, meters: viewModel.api.meters)}
         if filters.contains(RadioObjectFilter.streams.rawValue) {StreamSubView()}
         if filters.contains(RadioObjectFilter.profiles.rawValue) {ProfileSubView()}
         if filters.contains(RadioObjectFilter.tnfs.rawValue) {TnfSubView(labelWidth: labelWidth)}

@@ -9,19 +9,20 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct GpsSubView: View {
-  let radio: Radio?
   let labelWidth: CGFloat
-  
-  @Environment(ViewModel.self) var viewModel
-  
-  // Consistent label width for alignment
+  let radio: Radio
+  let gps: Gps
+
   
   var body: some View {
-    if radio?.gpsPresent == nil {
+    if radio.gpsPresent {
+      HeadingView
+      DetailView
+      
+    } else {
       HStack(spacing: 0) {
         Text("GPS")
           .frame(width: labelWidth, alignment: .leading)
@@ -29,31 +30,21 @@ struct GpsSubView: View {
           .foregroundStyle(.yellow)
         
         Text("----- NOT INSTALLED -----")
-          .frame(alignment: .leading)
           .foregroundStyle(.red)
           .accessibilityLabel("Not installed")
       }
-      
-    } else {
-      HeadingView(labelWidth: labelWidth)
-      DetailView(labelWidth: labelWidth, gps: viewModel.api.gps)
     }
   }
-}
-
-
-private struct HeadingView: View {
-  let labelWidth: CGFloat
   
-  var body: some View {
-    
+  @ViewBuilder
+  private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("GPS")
         .frame(width: labelWidth, alignment: .leading)
       
       Group {
         Text("Altitude")
-        Text("Frequency Error")
+        Text("Freq Error")
         Text("Grid")
         Text("Latitude")
         Text("Longitude")
@@ -63,47 +54,44 @@ private struct HeadingView: View {
         Text("Tracked")
         Text("Visible")
       }
-      .frame(width: 80, alignment: .leading)
+      .frame(width: 100, alignment: .leading)
     }
     .foregroundStyle(.yellow)
   }
-}
-
-
-private struct DetailView: View {
-  let labelWidth: CGFloat
-  let gps: Gps
-
-  var body: some View {
-    
+  
+  @ViewBuilder
+  private var DetailView: some View {
     HStack(spacing: 0) {
       Color.clear
-        .gridCellUnsizedAxes([.horizontal, .vertical])
-        .frame(width: labelWidth, alignment: .leading)
+        .frame(width: labelWidth)
       
       Group {
-        LabeledView(label: "Altitude", value: gps.altitude, valueColor: .secondary)
-        LabeledView(label: "Frequency Error", value: gps.frequencyError.formatted(.percent.precision(.fractionLength(4))), valueColor: .secondary)
-        LabeledView(label: "Grid", value: gps.grid, valueColor: .secondary)
-        LabeledView(label: "Latitude", value: gps.latitude, valueColor: .secondary)
-        LabeledView(label: "Longitude", value: gps.longitude, valueColor: .secondary)
-        LabeledView(label: "Speed", value: gps.speed, valueColor: .secondary)
-        LabeledView(label: "Time", value: gps.time, valueColor: .secondary)
-        LabeledView(label: "Track", value: gps.track.formatted(.percent.precision(.fractionLength(4))), valueColor: .secondary)
-        ToggleView(label: "Tracked", isOn: gps.tracked, onText: "Y", offText: "N")
-        ToggleView(label: "Visible", isOn: gps.visible, onText: "Y", offText: "N")
+        Text(gps.altitude)
+        Text(gps.frequencyError.formatted(.percent.precision(.fractionLength(4))))
+        Text(gps.grid)
+        Text(gps.latitude)
+        Text(gps.longitude)
+        Text(gps.speed)
+        Text(gps.time)
+        Text(gps.track.formatted(.percent.precision(.fractionLength(4))))
       }
-      .frame(width: 80, alignment: .trailing)
+      .frame(width: 100, alignment: .trailing)
+      .foregroundStyle(.secondary)
+
+      Group {
+        Text(gps.tracked ? "Y" : "N").foregroundStyle(gps.tracked ? .green : .red)
+        Text(gps.visible ? "Y" : "N").foregroundStyle(gps.visible ? .green : .red)
+      }
+      .frame(width: 100, alignment: .trailing)
     }
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
-#Preview {
-  GpsSubView(radio: nil, labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
-  
-    .frame(width: 1000)
-}
+//#Preview {
+//  GpsSubView(labelWidth: 80, radio: Radio(), gps: Gps())
+//    .environment(ViewModel(SettingsModel()))
+//  
+//    .frame(width: 1000)
+//}

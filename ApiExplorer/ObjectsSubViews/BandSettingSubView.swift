@@ -9,52 +9,40 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct BandSettingSubView: View {
   let labelWidth: CGFloat
-
-  @Environment(ViewModel.self) private var viewModel
+  let bandSettings: [BandSetting]
   
-  private let dataWidth: CGFloat = 85
-
   var body: some View {
     
-    let bandSettings = viewModel.api.bandSettings
-
     if bandSettings.isEmpty {
       HStack {
         Color.clear
           .frame(width: labelWidth)
         Text("----- NONE -----")
           .foregroundStyle(.red)
-          .frame(width: 250, alignment: .leading)
       }
       
     } else {
       VStack(alignment: .leading, spacing: 0) {
-        HeadingView(labelWidth: labelWidth, dataWidth: dataWidth)
-        DetailView(bandSettings: bandSettings, labelWidth: labelWidth, dataWidth: dataWidth)
+        HeadingView
+        DetailView
       }
       .textSelection(.enabled)
     }
   }
-}
-
-private struct HeadingView: View {
-  var labelWidth: CGFloat
-  var dataWidth: CGFloat
-
-  var body: some View {
-    
+  
+  @ViewBuilder
+  private var HeadingView: some View {
     HStack(spacing:0) {
       Group {
         Text("BAND SET")
         Text("Band")
       }
       .frame(width: labelWidth, alignment: .leading)
-
+      
       Group {
         Text("Rf Power")
         Text("Tune Power")
@@ -67,19 +55,13 @@ private struct HeadingView: View {
         Text("RCA TX3")
         Text("HW ALC")
       }
-      .frame(width: dataWidth, alignment: .trailing)
+      .frame(width: 85, alignment: .trailing)
     }
     .foregroundStyle(.yellow)
   }
-}
-
-private struct DetailView: View {
-  var bandSettings: [BandSetting]
-  let labelWidth: CGFloat
-  let dataWidth: CGFloat
   
-  var body: some View {
-
+  @ViewBuilder
+  private var DetailView: some View {
     ForEach(bandSettings.sorted(by: { (Int($0.name) ?? 0) < (Int($1.name) ?? 0) })) { bandSetting in
       HStack(spacing: 0) {
         Group {
@@ -100,18 +82,17 @@ private struct DetailView: View {
           Text("\(bandSetting.tx3Enabled ? "ON" : "OFF")").foregroundStyle(bandSetting.tx3Enabled ? .green : .red)
           Text("\(bandSetting.hwAlcEnabled ? "ON" : "OFF")").foregroundStyle(bandSetting.hwAlcEnabled ? .green : .red)
         }
-        .frame(width: dataWidth, alignment: .trailing)
+        .frame(width: 85, alignment: .trailing)
         .monospaced()
       }
     }
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  BandSettingSubView(labelWidth: 80)
+  BandSettingSubView(labelWidth: 80, bandSettings: [])
     .environment(ViewModel(SettingsModel()))
   
     .frame(width: 1250)

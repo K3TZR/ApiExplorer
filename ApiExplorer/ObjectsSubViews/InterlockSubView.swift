@@ -13,25 +13,18 @@ import ApiPackage
 
 struct InterlockSubView: View {
   let labelWidth: CGFloat
-  
-  @Environment(ViewModel.self) var viewModel
-  
-  var body: some View {
-    let interlock = viewModel.api.interlock
-    
-    VStack(alignment: .leading, spacing: 0) {
-      Line1View(labelWidth: labelWidth, interlock: interlock)
-      Line2View(labelWidth: labelWidth, interlock: interlock)
-    }
-  }
-}
-
-private struct Line1View: View {
-  let labelWidth: CGFloat
   let interlock: Interlock
   
   var body: some View {
     
+    VStack(alignment: .leading, spacing: 0) {
+      Line1View
+      Line2View
+    }
+  }
+
+  @ViewBuilder
+  private var Line1View: some View {
     HStack(spacing: 0) {
       Text("INTLCK")
         .frame(width: 80, alignment: .leading)
@@ -49,14 +42,9 @@ private struct Line1View: View {
       .frame(width: 160, alignment: .leading)
     }
   }
-}
 
-private struct Line2View: View {
-  let labelWidth: CGFloat
-  let interlock: Interlock
-  
-  var body: some View {
-    
+  @ViewBuilder
+  private var Line2View: some View {
     HStack(spacing: 0) {
       Color.clear
         .frame(width: 80, alignment: .leading)
@@ -78,7 +66,7 @@ private struct Line2View: View {
 // MARK: - Preview
 
 #Preview {
-  InterlockSubView(labelWidth: 80)
+  InterlockSubView(labelWidth: 80, interlock: Interlock())
     .environment(ViewModel(SettingsModel()))
   
     .frame(width: 1000)

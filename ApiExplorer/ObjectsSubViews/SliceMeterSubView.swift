@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct SliceMeterSubView: View {
@@ -100,16 +99,13 @@ private struct DetailView: View {
       Text(meter.desc)
         .gridColumnAlignment(.leading)
     }
-//    .foregroundColor(.secondary)
-
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  MeterSubView(labelWidth: 80)
+  MeterSubView(labelWidth: 80, meters: [])
     .environment(ViewModel(SettingsModel()))
 
     .frame(width: 1000)
