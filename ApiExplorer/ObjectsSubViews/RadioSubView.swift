@@ -121,23 +121,29 @@ private struct DetailView: View {
     ScrollView([.vertical]) {
       VStack(alignment: .leading, spacing: 4) {
         
-        if filters.contains(RadioObjectFilter.amplifiers.rawValue) {AmplifierSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.atu.rawValue) {AtuSubView(labelWidth: labelWidth, radio: radio)}
-        if filters.contains(RadioObjectFilter.bandSettings.rawValue) {BandSettingSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.cwx.rawValue) {CwxSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.equalizers.rawValue) {EqualizerSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.gps.rawValue) {GpsSubView(labelWidth: labelWidth, radio: radio)}
-        if filters.contains(RadioObjectFilter.interlocks.rawValue) {InterlockSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.memories.rawValue) {MemorySubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.meters.rawValue) {MeterSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.streams.rawValue) {StreamSubView()}
-        if filters.contains(RadioObjectFilter.profiles.rawValue) {ProfileSubView()}
-        if filters.contains(RadioObjectFilter.tnfs.rawValue) {TnfSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.transmit.rawValue) {TransmitSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.usbCables.rawValue) {UsbCableSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.wan.rawValue) {WanSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.waveforms.rawValue) {WaveformSubView(labelWidth: labelWidth)}
-        if filters.contains(RadioObjectFilter.xvtrs.rawValue) {XvtrSubView(labelWidth: labelWidth)}
+        ForEach(RadioObjectFilter.allCases, id: \.self) { filter in
+          if filters.contains(filter.rawValue) {
+            switch filter {
+            case .amplifiers: AmplifierSubView(labelWidth: labelWidth)
+            case .atu: AtuSubView(labelWidth: labelWidth, radio: radio)
+            case .bandSettings: BandSettingSubView(labelWidth: labelWidth)
+            case .cwx: CwxSubView(labelWidth: labelWidth)
+            case .equalizers: EqualizerSubView(labelWidth: labelWidth)
+            case .gps: GpsSubView(labelWidth: labelWidth, radio: radio)
+            case .interlocks: InterlockSubView(labelWidth: labelWidth)
+            case .memories: MemorySubView(labelWidth: labelWidth)
+            case .meters: MeterSubView(labelWidth: labelWidth)
+            case .streams: StreamSubView(labelWidth: labelWidth)
+            case .profiles: ProfileSubView()
+            case .tnfs: TnfSubView(labelWidth: labelWidth)
+            case .transmit: TransmitSubView(labelWidth: labelWidth)
+            case .usbCables: UsbCableSubView(labelWidth: labelWidth)
+            case .wan: WanSubView(labelWidth: labelWidth)
+            case .waveforms: WaveformSubView(labelWidth: labelWidth)
+            case .xvtrs: XvtrSubView(labelWidth: labelWidth)
+            }
+          }
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .textSelection(.enabled)
