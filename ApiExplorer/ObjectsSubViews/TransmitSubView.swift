@@ -18,21 +18,16 @@ struct TransmitSubView: View {
   
   var body: some View {
     Group {
-      let transmit = viewModel.api.transmit
       VStack(alignment: .leading, spacing: 0) {
-        HeadingView(labelWidth: labelWidth)
-        TransmitView(labelWidth: labelWidth, transmit: transmit)
-        CwView(labelWidth: labelWidth, transmit: transmit)
+        HeadingView
+        TransmitView
+        CwView
       }
     }
   }
-}
 
-private struct HeadingView: View {
-  let labelWidth: CGFloat
-  
-  var body: some View {
-    
+  @ViewBuilder
+  private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("Transmit")
         .frame(width: labelWidth, alignment: .leading)
@@ -41,51 +36,41 @@ private struct HeadingView: View {
         .foregroundStyle(.yellow)
     }
   }
-}
 
-private struct TransmitView: View {
-  let labelWidth: CGFloat
-  let transmit: Transmit
-  
-  var body: some View {
-    
+  @ViewBuilder
+  private var TransmitView: some View {
     HStack(spacing: 0) {
       Color.clear
         .frame(width: labelWidth, alignment: .leading)
       
       Group {
         Text("PHONE")
-        ToggleView(label: "Compander", isOn: transmit.companderEnabled)
-        ToggleView(label: "Processor", isOn: transmit.speechProcessorEnabled)
-        ToggleView(label: "Monitor", isOn: transmit.txMonitorEnabled)
-        ToggleView(label: "Mic Acc", isOn: transmit.micAccEnabled)
-        ToggleView(label: "Dax", isOn: transmit.daxEnabled)
-        ToggleView(label: "Vox", isOn: transmit.voxEnabled)
-        LabeledView(label: "Vox Delay", value: String(transmit.voxDelay))
-        LabeledView(label: "Vox Level", value: String(transmit.voxLevel))
+        ToggleView(label: "Compander", isOn: viewModel.api.transmit.companderEnabled)
+        ToggleView(label: "Processor", isOn: viewModel.api.transmit.speechProcessorEnabled)
+        ToggleView(label: "Monitor", isOn: viewModel.api.transmit.txMonitorEnabled)
+        ToggleView(label: "Mic Acc", isOn: viewModel.api.transmit.micAccEnabled)
+        ToggleView(label: "Dax", isOn: viewModel.api.transmit.daxEnabled)
+        ToggleView(label: "Vox", isOn: viewModel.api.transmit.voxEnabled)
+        LabeledView(label: "Vox Delay", value: String(viewModel.api.transmit.voxDelay))
+        LabeledView(label: "Vox Level", value: String(viewModel.api.transmit.voxLevel))
       }
       .frame(width: 100, alignment: .leading)
     }
   }
-}
-
-private struct CwView: View {
-  let labelWidth: CGFloat
-  var transmit: Transmit
   
-  var body: some View {
-    
+  @ViewBuilder
+  private var CwView: some View {
     HStack(spacing: 0) {
       Color.clear
         .frame(width: labelWidth)
       
       Group {
         Text("CW")
-        ToggleView(label: "Sidetone", isOn: transmit.cwSidetoneEnabled)
-        LabeledView(label: "Level", value: String(transmit.cwMonitorGain))
-        LabeledView(label: "Pan", value: String(transmit.cwMonitorPan))
-        LabeledView(label: "Pitch", value: String(transmit.cwPitch))
-        LabeledView(label: "Speed", value: String(transmit.cwSpeed))
+        ToggleView(label: "Sidetone", isOn: viewModel.api.transmit.cwSidetoneEnabled)
+        LabeledView(label: "Level", value: String(viewModel.api.transmit.cwMonitorGain))
+        LabeledView(label: "Pan", value: String(viewModel.api.transmit.cwMonitorPan))
+        LabeledView(label: "Pitch", value: String(viewModel.api.transmit.cwPitch))
+        LabeledView(label: "Speed", value: String(viewModel.api.transmit.cwSpeed))
       }
       .frame(width: 100, alignment: .leading)
     }

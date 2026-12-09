@@ -13,11 +13,12 @@ import ApiPackage
 
 struct MemorySubView: View {
   let labelWidth: CGFloat
-  let memories: [Memory]
-  
+
+  @Environment(ViewModel.self) private var viewModel
+
   var body: some View {
     
-    if memories.isEmpty {
+    if viewModel.api.memories.isEmpty {
       HStack(spacing: 0) {
         Color.clear
           .frame(width: labelWidth)
@@ -83,7 +84,7 @@ struct MemorySubView: View {
   
   @ViewBuilder
   private var DetailView: some View {
-    ForEach(memories.sorted(by: { $0.id < $1.id })) { memory in
+    ForEach(viewModel.api.memories.sorted(by: { $0.id < $1.id })) { memory in
       HStack(spacing: 0) {
         Group {
           Color.clear
@@ -143,7 +144,7 @@ struct MemorySubView: View {
 // MARK: - Preview
 
 #Preview {
-  MemorySubView(labelWidth: 80, memories: [])
+  MemorySubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(width: 1250)

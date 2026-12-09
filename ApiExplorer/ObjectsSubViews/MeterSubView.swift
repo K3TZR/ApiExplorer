@@ -15,8 +15,9 @@ import ApiPackage
 
 struct MeterSubView: View {
   let labelWidth: CGFloat
-  let meters: [Meter]
-  
+
+  @Environment(ViewModel.self) private var viewModel
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HeadingView
@@ -60,10 +61,17 @@ struct MeterSubView: View {
   
   @ViewBuilder
   private var DetailView: some View {
-    
-    @State var throttledValue: CGFloat = 0.0
-    
-    ForEach(meters.sorted(by: { $0.id < $1.id })) { meter in
+    ForEach(viewModel.api.meters.sorted(by: { $0.id < $1.id })) { meter in
+      MeterRow(meter: meter)
+    }
+  }
+}
+
+private struct MeterRow: View {
+  let meter: Meter
+  @State private var throttledValue: CGFloat = 0.0
+
+  var body: some View {
       HStack(spacing: 0) {
         
         Color.clear
@@ -89,10 +97,10 @@ struct MeterSubView: View {
         Group {
           Text(String(format: "%-4.2f", throttledValue))
             .help("        range: \(String(format: "%-4.2f", meter.low)) to \(String(format: "%-4.2f", meter.high))")
-            .foregroundStyle(meter.value > meter.high ? .red : .green)
+            .foregroundStyle(throttledValue > CGFloat(meter.high) ? .red : .green)
             .onReceive(meter.$value.throttle(for: 1, scheduler: RunLoop.main, latest: true)) { throttledValue = CGFloat($0) }
             .monospacedDigit()
-            .accessibilityLabel("Value: \(meter.value)")
+            .accessibilityLabel("Value: \(throttledValue)")
           
           Text(meter.units)
             .accessibilityLabel("Units: \(meter.units)")
@@ -107,16 +115,16 @@ struct MeterSubView: View {
           .truncationMode(.middle)
           .frame(alignment: .trailing)
           .foregroundStyle(.secondary)
+          .help(meter.desc)
           .accessibilityLabel("Description: \(meter.desc)")
       }
-    }
   }
 }
 
 // MARK: - Preview
 
 #Preview {
-  MeterSubView(labelWidth: 80, meters: [])
+  MeterSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(width: 1000)

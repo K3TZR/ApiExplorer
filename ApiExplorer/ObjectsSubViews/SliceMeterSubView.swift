@@ -104,10 +104,10 @@ private struct DetailView: View {
 
 // MARK: - Preview
 
-#Preview {
-  MeterSubView(labelWidth: 80, meters: [])
-    .environment(ViewModel(SettingsModel()))
-
-    .frame(width: 1000)
-}
+//#Preview {
+//  SliceMeterSubView()
+//    .environment(ViewModel(SettingsModel()))
+//
+//    .frame(width: 1000)
+//}
 

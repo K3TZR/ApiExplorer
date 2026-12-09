@@ -13,44 +13,42 @@ import ApiPackage
 
 struct TnfSubView: View {
   let labelWidth: CGFloat
-
+  
   @Environment(ViewModel.self) private var viewModel
   
- var body: some View {
+  var body: some View {
     
     let tnfs = viewModel.api.tnfs.sorted { $0.frequency < $1.frequency }
     
-      if tnfs.isEmpty {
-        HStack(spacing: 0) {
-          Text("TNFs")
-            .frame(width: labelWidth, alignment: .leading)
-            .foregroundStyle(.yellow)
-
-          Text("----- NONE -----")
-            .foregroundStyle(.red)
-            .frame(width: 250, alignment: .leading)
-        }
+    if tnfs.isEmpty {
+      HStack(spacing: 0) {
+        Text("TNFs")
+          .frame(width: labelWidth, alignment: .leading)
+          .foregroundStyle(.yellow)
         
-      } else {
-        VStack(alignment: .leading, spacing: 0) {
-          HeaderView(labelWidth: labelWidth)
-          DetailView(labelWidth: labelWidth, tnfs: tnfs)
-        }
+        Text("----- NONE -----")
+          .foregroundStyle(.red)
+          .frame(width: 250, alignment: .leading)
       }
+      
+    } else {
+      VStack(alignment: .leading, spacing: 0) {
+        HeadingView
+        DetailView
+      }
+    }
   }
-}
 
-private struct HeaderView: View {
-  let labelWidth: CGFloat
-  var body: some View {
-    
+
+  @ViewBuilder
+  private var HeadingView: some View {
     HStack(spacing: 0) {
       Group {
         Text("TNFs")
         Text("ID")
       }
       .frame(width: labelWidth, alignment: .leading)
-
+      
       Group {
         Text("Frequency")
         Text("Width")
@@ -61,22 +59,17 @@ private struct HeaderView: View {
     }
     .foregroundStyle(.yellow)
   }
-}
 
-private struct DetailView: View {
-  let labelWidth: CGFloat
-  let tnfs: [Tnf]
-  
-  var body: some View {
-    
-    ForEach(tnfs) { tnf in
+  @ViewBuilder
+  private var DetailView: some View {
+    ForEach(viewModel.api.tnfs) { tnf in
       HStack(spacing: 0) {
         Group {
           Color.clear
           Text(tnf.id.formatted(.number))
         }
         .frame(width: labelWidth, alignment: .trailing)
-
+        
         Group {
           Text(tnf.frequency, format: .number)
           Text(tnf.width, format: .number)
@@ -86,12 +79,11 @@ private struct DetailView: View {
         }
         .frame(width: 100, alignment: .trailing)
         .monospaced()
-
+        
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("ID \(tnf.id), Frequency \(tnf.frequency), Width \(tnf.width), Depth \(tnf.depth.rawValue), Permanent \(tnf.permanent ? "yes" : "no")")
     }
-    .textSelection(.enabled)
   }
 }
 

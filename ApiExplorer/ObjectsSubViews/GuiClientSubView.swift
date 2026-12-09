@@ -15,99 +15,111 @@ import ApiPackage
 struct GuiClientSubView: View {
   let radio: Radio?
   let viewMode: ViewMode
-
-  @Environment(ViewModel.self) private var viewModel
   
   var body: some View {
     
+    VStack(alignment: .leading, spacing: 0) {
+      HeadingView
+    }
+  }
+  
+  @ViewBuilder
+  private var HeadingView: some View {
     if let radio {
-      VStack(alignment: .leading, spacing: 0) {
-        ForEach(radio.guiClients, id: \.id) { guiClient in
-          Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 0) {
-            GridRow {
-              Text(guiClient.station)
-                .bold()
-                .frame(width: 200, alignment: .leading)
-                .foregroundStyle(.green)
-                .truncationMode(.tail)
-                .lineLimit(1)   // This is critical
-                .clipped()
-                .help(guiClient.station)
-              
-              HStack(spacing: 5) {
-                Text("Handle")
-                Text(guiClient.handle)
-                  .foregroundColor(.secondary)
-                  .gridColumnAlignment(.trailing)
-              }
-              
-              HStack(spacing: 5) {
-                Text("Program")
-                Text("\(guiClient.program)")
-                  .foregroundColor(.secondary)
-                  .gridColumnAlignment(.trailing)
-              }
-              
-              HStack(spacing: 5) {
-                Text("LocalPtt")
-                Text(guiClient.pttEnabled ? "Y" : "N")
-                  .foregroundColor(guiClient.pttEnabled ? .green : .red)
-                  .gridColumnAlignment(.trailing)
-              }
-              
-              HStack(spacing: 5) {
-                Text("ClientId")
-                Text("\(guiClient.clientId == nil ? "Unknown" : guiClient.clientId!.uuidString)")
-                  .foregroundColor(.secondary)
-                  .gridColumnAlignment(.trailing)
-              }
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
+      ForEach(radio.guiClients, id: \.id) { guiClient in
+        HStack(spacing: 0) {
+          Text(guiClient.station)
+            .bold()
+            .frame(width: 200, alignment: .leading)
+            .foregroundStyle(.green)
+            .truncationMode(.tail)
+            .lineLimit(1)   // This is critical
+            .clipped()
+            .help(guiClient.station)
           
-          if viewMode != .messages {
-            DetailView(filters: viewModel.settings.stationObjectFilters, handle: guiClient.handle.handle!)
-            
-            if radio.guiClients.last != guiClient {
-              Divider()
-                .frame(height: 2)
-                .background(Color.gray)
-            }
+          Group {
+            LabeledView(label: "Handle", value: guiClient.handle)
+            LabeledView(label: "Program", value: guiClient.program)
           }
+          .frame(width: 200, alignment: .leading)
+          .foregroundColor(.secondary)
+          
+          ToggleView(label: "LocalPtt", isOn: guiClient.pttEnabled)
+            .frame(width: 80, alignment: .leading)
+            .foregroundColor(.secondary)
+          
+          LabeledView(label: "ClientId", value: guiClient.clientId == nil ? "Unknown" : guiClient.clientId!.uuidString)
+            .frame(alignment: .leading)
+            .foregroundColor(.secondary)
+        }
+        
+        if viewMode != .messages {
+          DetailView(handle: guiClient.handle.handle!)
+        }
+        
+        if radio.guiClients.last != guiClient {
+          Divider()
+            .frame(height: 2)
+            .background(Color.gray)
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
-    } else {
-      Spacer()
     }
   }
-}
-
-private struct DetailView: View {
-  let filters: Set<String>
-  let handle: UInt32
   
-  @Environment(ViewModel.self) private var viewModel
-  
-  var body: some View {
+  private struct DetailView: View {
+    let handle: UInt32
     
-    ScrollView([.vertical]) {
-      VStack(alignment: .leading) {
-        PanadapterSubView(handle: handle, filters: filters)
+    @Environment(ViewModel.self) private var viewModel
+    
+    var body: some View {
+      ScrollView([.vertical]) {
+        VStack(alignment: .leading) {
+          PanadapterSubView(handle: handle, filters: viewModel.settings.stationObjectFilters)
+#if os(macOS)
+            .background(AlwaysVisibleScroller())
+#endif
+        }
       }
+      .scrollIndicators(.visible, axes: .vertical)
+      .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
+      .textSelection(.enabled)
+      .font(.system(size: CGFloat(viewModel.settings.fontSize), weight: .regular, design: .monospaced))
     }
-    .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
-    .textSelection(.enabled)
-    .font(.system(size: CGFloat(viewModel.settings.fontSize), weight: .regular, design: .monospaced))
   }
 }
+  
+#if os(macOS)
+private struct AlwaysVisibleScroller: NSViewRepresentable {
+  func makeNSView(context: Context) -> ScrollerConfigurationView {
+    ScrollerConfigurationView()
+  }
 
-// ----------------------------------------------------------------------------
-// MARK: - Preview
+  func updateNSView(_ view: ScrollerConfigurationView, context: Context) {
+    view.configureScroller()
+  }
 
-//#Preview {
-//  GuiClientSubView()
-//    .environment(ViewModel(SettingsModel()))
-//  
-//    .frame(width: 1250)
-//}
+  final class ScrollerConfigurationView: NSView {
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      configureScroller()
+    }
+
+    func configureScroller() {
+      guard let scrollView = enclosingScrollView else { return }
+      scrollView.scrollerStyle = .legacy
+      scrollView.autohidesScrollers = false
+      scrollView.hasVerticalScroller = true
+    }
+  }
+}
+#endif
+
+  // ----------------------------------------------------------------------------
+  // MARK: - Preview
+  
+  //#Preview {
+  //  GuiClientSubView()
+  //    .environment(ViewModel(SettingsModel()))
+  //
+  //    .frame(width: 1250)
+  //}

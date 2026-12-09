@@ -14,8 +14,8 @@ import ApiPackage
 struct GpsSubView: View {
   let labelWidth: CGFloat
   let radio: Radio
-  let gps: Gps
 
+  @Environment(ViewModel.self) private var viewModel
   
   var body: some View {
     if radio.gpsPresent {
@@ -66,21 +66,21 @@ struct GpsSubView: View {
         .frame(width: labelWidth)
       
       Group {
-        Text(gps.altitude)
-        Text(gps.frequencyError.formatted(.percent.precision(.fractionLength(4))))
-        Text(gps.grid)
-        Text(gps.latitude)
-        Text(gps.longitude)
-        Text(gps.speed)
-        Text(gps.time)
-        Text(gps.track.formatted(.percent.precision(.fractionLength(4))))
+        Text(viewModel.api.gps.altitude)
+        Text(viewModel.api.gps.frequencyError.formatted(.percent.precision(.fractionLength(4))))
+        Text(viewModel.api.gps.grid)
+        Text(viewModel.api.gps.latitude)
+        Text(viewModel.api.gps.longitude)
+        Text(viewModel.api.gps.speed)
+        Text(viewModel.api.gps.time)
+        Text(viewModel.api.gps.track.formatted(.percent.precision(.fractionLength(4))))
       }
       .frame(width: 100, alignment: .trailing)
       .foregroundStyle(.secondary)
 
       Group {
-        Text(gps.tracked ? "Y" : "N").foregroundStyle(gps.tracked ? .green : .red)
-        Text(gps.visible ? "Y" : "N").foregroundStyle(gps.visible ? .green : .red)
+        Text(viewModel.api.gps.tracked ? "Y" : "N").foregroundStyle(viewModel.api.gps.tracked ? .green : .red)
+        Text(viewModel.api.gps.visible ? "Y" : "N").foregroundStyle(viewModel.api.gps.visible ? .green : .red)
       }
       .frame(width: 100, alignment: .trailing)
     }

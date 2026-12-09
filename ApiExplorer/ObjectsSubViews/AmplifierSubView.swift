@@ -13,11 +13,12 @@ import ApiPackage
 
 struct AmplifierSubView: View {
   let labelWidth: CGFloat
-  let amplifiers: [Amplifier]
   
+  @Environment(ViewModel.self) private var viewModel
+
   var body: some View {
     
-    if amplifiers.isEmpty {
+    if viewModel.api.amplifiers.isEmpty {
       HStack(spacing: 0) {
         Text("AMP")
           .frame(width: labelWidth, alignment: .leading)
@@ -31,15 +32,15 @@ struct AmplifierSubView: View {
     
     } else {
       VStack(alignment: .trailing, spacing: 0) {
-        headingView
-        detailView
+        HeadingView
+        DetailView
       }
     }
   }
 
   @ViewBuilder
-  private var headingView: some View {
-    GridRow {
+  private var HeadingView: some View {
+    HStack(spacing: 0) {
       Text("AMPLIFIER")
         .frame(width: labelWidth, alignment: .leading)
         .accessibilityLabel("Amplifier column")
@@ -54,12 +55,11 @@ struct AmplifierSubView: View {
       Text("State")
         .accessibilityLabel("State column")
     }
-    .gridCellAnchor(.leading)
   }
 
   @ViewBuilder
-  private var detailView: some View {
-    ForEach(amplifiers) { amplifier in
+  private var DetailView: some View {
+    ForEach(viewModel.api.amplifiers) { amplifier in
       HStack(spacing: 0) {
         Color.clear
           .frame(width: labelWidth)
@@ -85,7 +85,7 @@ struct AmplifierSubView: View {
 // MARK: - Preview
 
 #Preview {
-  AmplifierSubView(labelWidth: 80, amplifiers: [])
+  AmplifierSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
     .frame(width: 1250)
 }

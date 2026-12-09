@@ -13,8 +13,9 @@ import ApiPackage
 
 struct EqualizerSubView: View {
   let labelWidth: CGFloat
-  let equalizers: [Equalizer]
   
+  @Environment(ViewModel.self) private var viewModel
+
   var body: some View {
     
     VStack(alignment: .leading, spacing: 0) {
@@ -53,7 +54,7 @@ struct EqualizerSubView: View {
   @ViewBuilder
   private var DetailView: some View {
     
-    ForEach(equalizers) { eq in
+    ForEach(viewModel.api.equalizers) { eq in
       HStack(spacing: 0) {
         Group {
           Color.clear
@@ -83,7 +84,7 @@ struct EqualizerSubView: View {
 // MARK: - Preview
 
 #Preview {
-  EqualizerSubView(labelWidth: 80, equalizers: [])
+  EqualizerSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)

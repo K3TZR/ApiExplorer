@@ -13,11 +13,12 @@ import ApiPackage
 
 struct BandSettingSubView: View {
   let labelWidth: CGFloat
-  let bandSettings: [BandSetting]
   
+  @Environment(ViewModel.self) private var viewModel
+
   var body: some View {
     
-    if bandSettings.isEmpty {
+    if viewModel.api.bandSettings.isEmpty {
       HStack {
         Color.clear
           .frame(width: labelWidth)
@@ -62,7 +63,7 @@ struct BandSettingSubView: View {
   
   @ViewBuilder
   private var DetailView: some View {
-    ForEach(bandSettings.sorted(by: { (Int($0.name) ?? 0) < (Int($1.name) ?? 0) })) { bandSetting in
+    ForEach(viewModel.api.bandSettings.sorted(by: { (Int($0.name) ?? 0) < (Int($1.name) ?? 0) })) { bandSetting in
       HStack(spacing: 0) {
         Group {
           Color.clear
@@ -92,7 +93,7 @@ struct BandSettingSubView: View {
 // MARK: - Preview
 
 #Preview {
-  BandSettingSubView(labelWidth: 80, bandSettings: [])
+  BandSettingSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(width: 1250)

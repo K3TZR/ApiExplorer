@@ -13,67 +13,44 @@ import ApiPackage
 // MARK: - View
 
 struct XvtrSubView: View {
-
+  let labelWidth: CGFloat
+  
   @Environment(ViewModel.self) private var viewModel
   
   var body: some View {
-    
-    let xvtrs = viewModel.api.xvtrs.sorted { $0.rfFrequency < $1.rfFrequency }
-    
-    Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
-      if xvtrs.isEmpty {
-        GridRow {
-          Text("XVTR")
-            .frame(width: 80, alignment: .leading)
-            .foregroundStyle(.yellow)
-
-          Text("----- NONE -----")
-            .foregroundStyle(.red)
-            .frame(width: 250, alignment: .leading)
-        }
-      } else {
-        HeaderView()
         
-        ForEach(xvtrs, id: \.id) { xvtr in
-          GridRow {
-            Color.clear
-              .frame(width: 80, alignment: .leading)
-//              .gridCellUnsizedAxes([.horizontal, .vertical])
-            
-            Text(xvtr.name)
-              .frame(width: 80, alignment: .leading)
-
-            Group {
-              Text(xvtr.ifFrequency, format: .number).monospacedDigit()
-              Text(xvtr.rfFrequency, format: .number).monospacedDigit()
-              Text(xvtr.maxPower, format: .number).monospacedDigit()
-              Text(xvtr.rxGain, format: .number).monospacedDigit()
-              Text(xvtr.rxOnly ? "Y" : "N")
-                .foregroundStyle(xvtr.rxOnly ? .red : .green)
-            }
-            .frame(width: 80, alignment: .trailing)
-          }
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel("Name \(xvtr.name), IF \(xvtr.ifFrequency), RF \(xvtr.rfFrequency), Max Power \(xvtr.maxPower), Rx Gain \(xvtr.rxGain), Rx Only \(xvtr.rxOnly ? "yes" : "no")")
-        }
+    if !viewModel.api.xvtrs.isEmpty {
+      NoneView
+    } else {
+      VStack(alignment: .leading, spacing: 0) {
+        HeadingView
+        DetailView
       }
     }
-//    .frame(maxWidth: .infinity, alignment: .leading)
-    .textSelection(.enabled)
   }
-}
+  
+  @ViewBuilder
+  private var NoneView: some View {
+    HStack(spacing: 0) {
+      Text("XVTR")
+        .frame(width: labelWidth, alignment: .leading)
+        .foregroundStyle(.yellow)
+      
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
+        .frame(width: 250, alignment: .leading)
+    }
+  }
 
-private struct HeaderView: View {
-
-  var body: some View {
-    
-    GridRow {
+  @ViewBuilder
+  private var HeadingView: some View {
+    HStack(spacing: 0) {
       Text("XVTR")
         .frame(width: 80, alignment: .leading)
-
+      
       Text("Name")
         .frame(width: 50, alignment: .leading)
-
+      
       Group {
         Text("If Frequency")
         Text("Rf Frequency")
@@ -81,9 +58,35 @@ private struct HeaderView: View {
         Text("Rx Gain")
         Text("Rx Only")
       }
-      .frame(width: 80, alignment: .trailing)
+      .frame(width: 160, alignment: .trailing)
     }
     .foregroundStyle(.yellow)
+  }
+  
+  @ViewBuilder
+  private var DetailView: some View {
+    ForEach(viewModel.api.xvtrs.sorted { $0.rfFrequency < $1.rfFrequency }, id: \.id) { xvtr in
+      HStack(spacing: 0) {
+        Color.clear
+          .frame(width: 80, alignment: .leading)
+        //              .gridCellUnsizedAxes([.horizontal, .vertical])
+        
+        Text(xvtr.name)
+          .frame(width: 80, alignment: .leading)
+        
+        Group {
+          Text(xvtr.ifFrequency, format: .number).monospacedDigit()
+          Text(xvtr.rfFrequency, format: .number).monospacedDigit()
+          Text(xvtr.maxPower, format: .number).monospacedDigit()
+          Text(xvtr.rxGain, format: .number).monospacedDigit()
+          Text(xvtr.rxOnly ? "Y" : "N")
+            .foregroundStyle(xvtr.rxOnly ? .red : .green)
+        }
+        .frame(width: 160, alignment: .trailing)
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("Name \(xvtr.name), IF \(xvtr.ifFrequency), RF \(xvtr.rfFrequency), Max Power \(xvtr.maxPower), Rx Gain \(xvtr.rxGain), Rx Only \(xvtr.rxOnly ? "yes" : "no")")
+    }
   }
 }
 
@@ -91,7 +94,7 @@ private struct HeaderView: View {
 // MARK: - Preview
 
 #Preview {
-  XvtrSubView()
+  XvtrSubView(labelWidth: 80)
     .environment(ViewModel(SettingsModel()))
   
     .frame(minWidth: 1000)
