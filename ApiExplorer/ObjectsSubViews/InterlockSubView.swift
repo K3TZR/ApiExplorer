@@ -1,6 +1,6 @@
 //
 //  InterlockSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 8/1/22.
 //
@@ -68,7 +68,7 @@ struct InterlockSubView: View {
 
 #Preview {
   InterlockSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(width: 1000)
 }

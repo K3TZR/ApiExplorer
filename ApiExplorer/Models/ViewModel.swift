@@ -18,7 +18,7 @@ public class ViewModel {
   // ----------------------------------------------------------------------------
   // MARK: - Initialization
   
-  public init(_ settings: SettingsModel) {
+  public init(_ settings: PreferencesStore) {
     messages = MessagesModel(settings)
     api = ApiModel()
     self.settings = settings
@@ -30,7 +30,7 @@ public class ViewModel {
   // models
   public let messages: MessagesModel
   public let api: ApiModel
-  public let settings: SettingsModel
+  public let settings: PreferencesStore
 
   // transient properties
   public var activeSheet: ActiveSheet?

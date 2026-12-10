@@ -9,7 +9,7 @@ struct RadioSelectionTests {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.isGui = true
         settings.useDefaultEnabled = true
         settings.localEnabled = true
@@ -24,7 +24,7 @@ struct RadioSelectionTests {
         viewModel.pickerDefaultButtonTapped(PickerSelection(packet.id, "New station"))
 
         #expect(settings.defaultGui == nil)
-        #expect(SettingsModel(defaults).defaultGui == nil)
+        #expect(PreferencesStore(defaults).defaultGui == nil)
         viewModel.startButtonTapped()
         #expect(viewModel.activeSheet == .picker)
         #expect(viewModel.alertInfo == nil)
@@ -36,7 +36,7 @@ struct RadioSelectionTests {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.isGui = true
         settings.useDefaultEnabled = true
         settings.localEnabled = true
@@ -59,7 +59,7 @@ struct RadioSelectionTests {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.isGui = true
         settings.useDefaultEnabled = true
         settings.smartlinkEnabled = true
@@ -81,7 +81,7 @@ struct RadioSelectionTests {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.isGui = true
         settings.useDefaultEnabled = true
         settings.localEnabled = false
@@ -101,7 +101,7 @@ struct RadioSelectionTests {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.isGui = true
         let viewModel = ViewModel(settings)
         var local = Packet(.local, [])
@@ -117,7 +117,7 @@ struct RadioSelectionTests {
         viewModel.pickerDefaultButtonTapped(localSelection)
         viewModel.pickerDefaultButtonTapped(smartlinkSelection)
 
-        let restored = SettingsModel(defaults)
+        let restored = PreferencesStore(defaults)
         #expect(restored.defaultGui == localSelection)
         #expect(restored.defaultSmartlinkGui == smartlinkSelection)
     }
@@ -126,7 +126,7 @@ struct RadioSelectionTests {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.localEnabled = true
         settings.smartlinkLoginRequired = true
         let viewModel = ViewModel(settings)
@@ -145,7 +145,7 @@ struct RadioSelectionTests {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.smartlinkEnabled = true
         settings.localEnabled = false
         let viewModel = ViewModel(settings)
@@ -164,7 +164,7 @@ struct RadioSelectionTests {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let viewModel = ViewModel(SettingsModel(defaults))
+        let viewModel = ViewModel(PreferencesStore(defaults))
         viewModel.activeSheet = .picker
 
         viewModel.showLogAlert(AlertInfo("Warning", "Unknown property"))

@@ -17,6 +17,21 @@ public struct SettingsView: View {
   
   @Environment(ViewModel.self) private var viewModel
   @Environment(\.dismiss) var dismiss
+  @AppStorage(SettingsKey.fontSize.rawValue) private var fontSize = Preferences.fontSize
+  @AppStorage(SettingsKey.discoveryPort.rawValue) private var discoveryPort = 4992
+  @AppStorage(SettingsKey.localEnabled.rawValue) private var localEnabled = true
+  @AppStorage(SettingsKey.stationName.rawValue) private var stationName = "ApiExplorer"
+  @AppStorage(SettingsKey.alertOnError.rawValue) private var alertOnError = true
+  @AppStorage(SettingsKey.alertOnWarning.rawValue) private var alertOnWarning = true
+  @AppStorage(SettingsKey.clearOnStart.rawValue) private var clearOnStart = false
+  @AppStorage(SettingsKey.clearOnStop.rawValue) private var clearOnStop = false
+  @AppStorage(SettingsKey.ignoreGps.rawValue) private var ignoreGps = false
+  @AppStorage(SettingsKey.lowBandwidthConnect.rawValue) private var lowBandwidthConnect = false
+  @AppStorage(SettingsKey.lowBandwidthDax.rawValue) private var lowBandwidthDax = false
+  @AppStorage(SettingsKey.smartlinkLoginRequired.rawValue) private var smartlinkLoginRequired = false
+  @AppStorage(SettingsKey.remoteRxAudioCompressed.rawValue) private var remoteRxAudioCompressed = false
+  @AppStorage(SettingsKey.remoteTxAudioCompressed.rawValue) private var remoteTxAudioCompressed = false
+  @AppStorage(SettingsKey.useDefaultEnabled.rawValue) private var useDefaultEnabled = false
   
   func version() -> String {
     let versions = Bundle.main.infoDictionary!["CFBundleShortVersionString"] as? String ?? "?"
@@ -25,7 +40,6 @@ public struct SettingsView: View {
 
   }
   public var body: some View {
-    @Bindable var settings = viewModel.settings
 
     VStack {
 
@@ -42,33 +56,33 @@ public struct SettingsView: View {
         
         GridRow {
           Text("Station Name")
-          TextField("", text: $settings.stationName)
+          TextField("", text: $stationName)
             .frame(width: 200)
         }
         
         GridRow {
           Text("Alert on Error")
-          Toggle("", isOn: $settings.alertOnError)
+          Toggle("", isOn: $alertOnError)
         }
         
         GridRow {
           Text("Alert on Warning")
-          Toggle("", isOn: $settings.alertOnWarning)
+          Toggle("", isOn: $alertOnWarning)
         }
         
         GridRow {
           Text("Clear messages on Start")
-          Toggle("", isOn: $settings.clearOnStart)
+          Toggle("", isOn: $clearOnStart)
         }
         
         GridRow {
           Text("Clear messages on Stop")
-          Toggle("", isOn: $settings.clearOnStop)
+          Toggle("", isOn: $clearOnStop)
         }
         
         GridRow {
           Text("Discovert Port")
-          Picker("", selection: $settings.discoveryPort) {
+          Picker("", selection: $discoveryPort) {
             Text(4992, format: .number)
               .tag(4992)
             Text(14992, format: .number)
@@ -76,49 +90,49 @@ public struct SettingsView: View {
           }
           .labelsHidden()
 //          .frame(width: 75)
-          .onChange(of: settings.discoveryPort) {
-            settings.localEnabled = false
+          .onChange(of: discoveryPort) {
+            localEnabled = false
           }
         }
         
         GridRow {
           Text("Ignore Gps status")
-          Toggle("", isOn: $settings.ignoreGps)
+          Toggle("", isOn: $ignoreGps)
         }
         
         GridRow {
           Text("Low BW Connect")
-          Toggle("", isOn: $settings.lowBandwidthConnect)
+          Toggle("", isOn: $lowBandwidthConnect)
         }
         
         GridRow {
           Text("Low BW Dax")
-          Toggle("", isOn: $settings.lowBandwidthDax)
+          Toggle("", isOn: $lowBandwidthDax)
         }
         
         GridRow {
           Text("Require Smartlink Login")
-          Toggle("", isOn: $settings.smartlinkLoginRequired)
+          Toggle("", isOn: $smartlinkLoginRequired)
         }
         
         GridRow {
           Text("Rx Audio compression")
-          Toggle("", isOn: $settings.remoteRxAudioCompressed)
+          Toggle("", isOn: $remoteRxAudioCompressed)
         }
         
         GridRow {
           Text("Tx Audio compression")
-          Toggle("", isOn: $settings.remoteTxAudioCompressed)
+          Toggle("", isOn: $remoteTxAudioCompressed)
         }
         
         GridRow {
           Text("Use saved Defaults")
-          Toggle("", isOn: $settings.useDefaultEnabled)
+          Toggle("", isOn: $useDefaultEnabled)
         }
         
         GridRow {
             Text("Font Size")
-            Picker("", selection: $settings.fontSize) {
+            Picker("", selection: $fontSize) {
               Text(8, format: .number).tag(8)
               Text(10, format: .number).tag(10)
               Text(12, format: .number).tag(12)
@@ -151,5 +165,5 @@ public struct SettingsView: View {
 
 #Preview("SettingsView") {
   SettingsView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }

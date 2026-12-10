@@ -18,6 +18,11 @@ import UniformTypeIdentifiers
 struct MessagesView: View {
   
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.newLineBetweenMessages.rawValue) private var newLineBetweenMessages = Preferences.newLineBetweenMessages
+  @AppStorage(SettingsKey.showTimes.rawValue) private var showTimes = Preferences.showTimes
+  @AppStorage(SettingsKey.fontSize.rawValue) private var fontSize = Preferences.fontSize
+  @AppStorage(SettingsKey.messageFilterText.rawValue) private var messageFilterText = ""
+  @AppStorage(SettingsKey.gotoBottom.rawValue) private var gotoBottom = false
   
   @State var id: UUID?
   
@@ -34,17 +39,17 @@ struct MessagesView: View {
           LazyVStack(alignment: .leading) {
             ForEach(viewModel.messages.filteredMessages.reversed(), id: \.id) { tcpMessage in
               HStack(alignment: .top) {
-                if viewModel.settings.showTimes { Text(tcpMessage.interval, format: .number.precision(.fractionLength(6))) }
-                Text(textLine(tcpMessage.text + "\(viewModel.settings.newLineBetweenMessages ? "\n" : "")"))
+                if showTimes { Text(tcpMessage.interval, format: .number.precision(.fractionLength(6))) }
+                Text(textLine(tcpMessage.text + "\(newLineBetweenMessages ? "\n" : "")"))
               }
               .textSelection(.enabled)
-              .font(.system(size: CGFloat(viewModel.settings.fontSize), weight: .regular, design: .monospaced))
+              .font(.system(size: CGFloat(fontSize), weight: .regular, design: .monospaced))
             }
           }
         }
         .scrollPosition(id: $id)
         
-        .onChange(of: viewModel.settings.gotoBottom) {
+        .onChange(of: gotoBottom) {
           if $1 {
             self.id = viewModel.messages.filteredMessages.first?.id
           } else {
@@ -59,13 +64,14 @@ struct MessagesView: View {
 private struct FilterView: View {
   
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.messageFilter.rawValue) private var messageFilter = MessagesModel.Filter.all
+  @AppStorage(SettingsKey.messageFilterText.rawValue) private var messageFilterText = ""
   
   @State private var showMessageFilterSettings: Bool = false
   @State private var showIssues: Bool = false
 
   var body: some View {
     @Bindable var viewModelBinding = viewModel
-    @Bindable var settings = viewModel.settings
     
     HStack {
       HStack {
@@ -75,16 +81,16 @@ private struct FilterView: View {
               .padding(10)
           }
 
-        Text(settings.messageFilter.rawValue)
+        Text(messageFilter.rawValue)
           .frame(width: 100, alignment: .leading)
       }
-      .onChange(of: settings.messageFilter) {
+      .onChange(of: messageFilter) {
         viewModel.messages.reFilter()
       }
       
-      ClearableTextField(placeholder: "filter text", text: $settings.messageFilterText)
+      ClearableTextField(placeholder: "filter text", text: $messageFilterText)
         .frame(width: 400)
-        .onChange(of: settings.messageFilterText) {
+        .onChange(of: messageFilterText) {
           viewModel.messages.reFilter()
         }
       Spacer()
@@ -111,8 +117,8 @@ extension MessagesView {
     if text.prefix(2) == "S0" { attString.foregroundColor = .systemOrange }                      // S0
     
     // highlight any filterText value
-    if !viewModel.settings.messageFilterText.isEmpty {
-      if let range = attString.range(of: viewModel.settings.messageFilterText, options: [.caseInsensitive]) {
+    if !messageFilterText.isEmpty {
+      if let range = attString.range(of: messageFilterText, options: [.caseInsensitive]) {
         attString[range].underlineStyle = .single
         attString[range].foregroundColor = .yellow
         //        attString[range].font = NSFont(name: "System", size: 16)
@@ -125,11 +131,11 @@ extension MessagesView {
 
 public struct MessagesFilterPopover: View {
   
+  @AppStorage(SettingsKey.messageFilter.rawValue) private var messageFilter = MessagesModel.Filter.all
   @Environment(ViewModel.self) private var viewModel
   @Environment(\.dismiss) var dismiss
   
   public var body: some View {
-    @Bindable var settings = viewModel.settings
     
     VStack {
       Text("Choose ONE")
@@ -143,17 +149,17 @@ public struct MessagesFilterPopover: View {
           Text(item.rawValue)
           
           Spacer()
-          if settings.messageFilter == item {
+          if messageFilter == item {
             Image(systemName: "checkmark")
               .foregroundColor(.accentColor)
           }
         }
         .contentShape(Rectangle())
         .onTapGesture {
-          if settings.messageFilter == item {
-            settings.messageFilter = MessagesModel.Filter.all
+          if messageFilter == item {
+            messageFilter = MessagesModel.Filter.all
           } else {
-            settings.messageFilter = item
+            messageFilter = item
           }
         }
       }      
@@ -217,5 +223,5 @@ public struct IssuesPopover: View {
 
 #Preview {
   MessagesView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }

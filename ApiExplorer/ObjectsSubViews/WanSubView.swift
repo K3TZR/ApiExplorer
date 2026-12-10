@@ -1,6 +1,6 @@
 //
 //  WanSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct WanSubView: View {
@@ -56,12 +55,11 @@ struct WanSubView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
   WanSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

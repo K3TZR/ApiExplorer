@@ -19,7 +19,8 @@ struct ApiExplorerApp: App {
 #endif
   
   let testedVersion: String = "4.0.1"
-  @State var viewModel = ViewModel(SettingsModel())
+  @AppStorage(SettingsKey.fontSize.rawValue) private var fontSize = Preferences.fontSize
+  @State var viewModel = ViewModel(PreferencesStore())
   
   var body: some Scene {
     WindowGroup() {
@@ -30,9 +31,9 @@ struct ApiExplorerApp: App {
     .commands {
       CommandGroup(replacing: .newItem) {
         Button("Font") {
-          var currentSize = viewModel.settings.fontSize
+          var currentSize = fontSize
           currentSize += 1
-          viewModel.settings.fontSize = currentSize.bracket(8, 14)
+          fontSize = currentSize.bracket(8, 14)
         }
         .keyboardShortcut("+", modifiers: .command)
       }

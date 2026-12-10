@@ -15,20 +15,27 @@ import ApiPackage
 public struct TopButtonsView: View {
   
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.isGui.rawValue) private var isGui = true
+  @AppStorage(SettingsKey.directEnabled.rawValue) private var directEnabled = false
+  @AppStorage(SettingsKey.localEnabled.rawValue) private var localEnabled = true
+  @AppStorage(SettingsKey.smartlinkEnabled.rawValue) private var smartlinkEnabled = false
+  @AppStorage(SettingsKey.remoteRxAudioEnabled.rawValue) private var remoteRxAudioEnabled = false
+  @AppStorage(SettingsKey.remoteTxAudioEnabled.rawValue) private var remoteTxAudioEnabled = false
+  @AppStorage(SettingsKey.daxSelection.rawValue) private var daxSelection = DaxChoice.none
   
 //  @State private var daxChanged = false
   @State private var directChanged = false
 
   private var startButtonDisabled: Bool {
-    return !(viewModel.settings.directEnabled || viewModel.settings.localEnabled || viewModel.settings.smartlinkEnabled)
+    return !(directEnabled || localEnabled || smartlinkEnabled)
   }
   
   public var body: some View {
-    @Bindable var settings = viewModel.settings
     
     HStack(spacing: 0) {
       // Connection initiation
       Button(viewModel.isConnected ? "Stop" : "Start") {
+        viewModel.settings.reloadChangedPreferences()
         viewModel.startButtonTapped()
       }
 //      .foregroundColor(.primary)
@@ -36,7 +43,7 @@ public struct TopButtonsView: View {
       
       Spacer()
       
-      Toggle("Gui", isOn: $settings.isGui)
+      Toggle("Gui", isOn: $isGui)
         .toggleStyle(CustomToggleStyle())
         .disabled(viewModel.isConnected)
       
@@ -45,15 +52,15 @@ public struct TopButtonsView: View {
       // Connection types
       HStack(spacing: 5) {
         Toggle("Direct", isOn: Binding(
-          get: { settings.directEnabled },
+          get: { directEnabled },
           set: { viewModel.directButtonChanged($0) }
         ))
         Toggle("Local", isOn: Binding(
-          get: { settings.localEnabled },
+          get: { localEnabled },
           set: { viewModel.localButtonChanged($0) }
         ))
         Toggle("Smartlink", isOn: Binding(
-          get: { settings.smartlinkEnabled },
+          get: { smartlinkEnabled },
           set: { viewModel.smartlinkButtonChanged($0) }
         ))
       }
@@ -62,35 +69,35 @@ public struct TopButtonsView: View {
       
       Spacer()
       
-      Picker("", selection: $settings.daxSelection) {
+      Picker("", selection: $daxSelection) {
         ForEach(DaxChoice.allCases, id: \.self) {
           Text($0.rawValue.capitalized).tag($0)
         }
       }
       .frame(width: 180)
       .labelsHidden()
-//      .disabled(settings.isGui == false)
-      .onChange(of: settings.daxSelection) {
+//      .disabled(isGui == false)
+      .onChange(of: daxSelection) {
         viewModel.daxSelectionChanged($0, $1)
       }
       
       Spacer()
       
       HStack(spacing: 10) {
-        Toggle("Rx Audio", isOn: $settings.remoteRxAudioEnabled)
-          .disabled(settings.isGui == false)
+        Toggle("Rx Audio", isOn: $remoteRxAudioEnabled)
+          .disabled(isGui == false)
           .toggleStyle(CustomToggleStyle())
-          .onChange(of: settings.remoteRxAudioEnabled) { oldValue, newValue in
+          .onChange(of: remoteRxAudioEnabled) { oldValue, newValue in
             viewModel.remoteRxAudioEnabledButtonChanged(newValue)
           }
         
-        Toggle( "Tx Audio", isOn: $settings.remoteTxAudioEnabled)
-          .disabled(settings.isGui == false)
+        Toggle( "Tx Audio", isOn: $remoteTxAudioEnabled)
+          .disabled(isGui == false)
           .toggleStyle(CustomToggleStyle())
-          .popover(isPresented: $settings.remoteTxAudioEnabled) {
+          .popover(isPresented: $remoteTxAudioEnabled) {
             NotImplementedView()
           }
-//          .onChange(of: settings.remoteTxAudioEnabled) {
+//          .onChange(of: remoteTxAudioEnabled) {
 //            viewModel.remoteTxAudioEnabledButtonChanged($1)
 //          }
       }
@@ -103,7 +110,7 @@ public struct TopButtonsView: View {
 
 #Preview {
   TopButtonsView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(width: 1000)
 }

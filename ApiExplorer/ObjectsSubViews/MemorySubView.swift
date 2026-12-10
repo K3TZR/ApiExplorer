@@ -43,7 +43,6 @@ struct MemorySubView: View {
   @ViewBuilder
   private var HeadingView: some View {
     HStack(spacing: 0) {
-      
       Group {
         Text("MEMORIES")
         Text("ID")
@@ -148,7 +147,7 @@ struct MemorySubView: View {
 
 #Preview {
   MemorySubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(width: 1250)
 }

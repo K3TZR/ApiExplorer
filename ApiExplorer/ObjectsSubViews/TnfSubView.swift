@@ -1,6 +1,6 @@
 //
 //  TnfSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -21,16 +21,7 @@ struct TnfSubView: View {
     let tnfs = viewModel.api.tnfs.sorted { $0.frequency < $1.frequency }
     
     if tnfs.isEmpty {
-      HStack(spacing: 0) {
-        Text("TNFs")
-          .frame(width: labelWidth, alignment: .leading)
-          .foregroundStyle(.yellow)
-        
-        Text("----- NONE -----")
-          .foregroundStyle(.red)
-          .frame(width: 250, alignment: .leading)
-      }
-      
+      NoTnfView
     } else {
       VStack(alignment: .leading, spacing: 0) {
         HeadingView
@@ -39,7 +30,19 @@ struct TnfSubView: View {
     }
   }
 
-
+  @ViewBuilder
+  private var NoTnfView: some View {
+    HStack(spacing: 0) {
+      Text("TNFs")
+        .frame(width: labelWidth, alignment: .leading)
+        .foregroundStyle(.yellow)
+      
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
+        .frame(width: 250, alignment: .leading)
+    }
+  }
+  
   @ViewBuilder
   private var HeadingView: some View {
     HStack(spacing: 0) {
@@ -91,7 +94,7 @@ struct TnfSubView: View {
 
 #Preview {
   TnfSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

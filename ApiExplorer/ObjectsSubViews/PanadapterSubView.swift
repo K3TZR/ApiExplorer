@@ -13,7 +13,7 @@ import ApiPackage
 
 struct PanadapterSubView: View {
   let handle: UInt32
-  let filters: Set<String>
+  let filters: Set<StationObjectFilter>
   
   @Environment(ViewModel.self) var viewModel
   
@@ -22,18 +22,26 @@ struct PanadapterSubView: View {
     let panadapters = viewModel.api.panadapters
     
     if panadapters.isEmpty {
-      VStack(alignment: .leading) {
-        HStack(spacing: 20) {
-          Text("PANADAPTER").frame(width: 110, alignment: .leading)
-            .foregroundStyle(.yellow)
-          Text("----- NONE PRESENT -----").foregroundStyle(.red)
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
-      .textSelection(.enabled)
-      
-      
+      NoPanadapterView
     } else {
+      DetailView
+    }
+  }
+  
+  @ViewBuilder
+  private var NoPanadapterView: some View {
+    HStack(spacing: 20) {
+      Text("PANADAPTER").frame(width: 110, alignment: .leading)
+        .foregroundStyle(.yellow)
+      Text("----- NONE PRESENT -----").foregroundStyle(.red)
+    }
+  }
+  
+  @ViewBuilder
+  private var DetailView: some View {
+    let panadapters = viewModel.api.panadapters
+    
+    VStack(alignment: .leading) {
       ForEach(panadapters, id: \.id) { panadapter in
         
         if panadapter.clientHandle == handle {
@@ -41,25 +49,25 @@ struct PanadapterSubView: View {
           VStack(alignment: .leading) {
             
             // Panadapter
-            if filters.contains(StationObjectFilter.panadapters.rawValue) {
+            if filters.contains(.panadapters) {
               PanadapterDetailView(panadapter: panadapter)
             }
             
             // corresponding Waterfall
             ForEach(viewModel.api.waterfalls.filter { $0.panadapterId == panadapter.id} ) { waterfall in
-              if filters.contains(StationObjectFilter.waterfalls.rawValue) {
+              if filters.contains(.waterfalls) {
                 WaterfallDetailView(waterfall: waterfall)
               }
             }
             
             // corresponding Slice(s)
             ForEach(viewModel.api.slices.filter { $0.panadapterId == panadapter.id}) { slice in
-              if filters.contains(StationObjectFilter.slices.rawValue) {
+              if filters.contains(.slices) {
                 SliceDetailView(slice: slice)
               }
               
               // corresponding Slice Meters
-              if filters.contains(StationObjectFilter.meters.rawValue) {
+              if filters.contains(.meters) {
                 // slice meter(s)
                 SliceMeterSubView(sliceId: slice.id, sliceClientHandle: slice.clientHandle, handle: handle) }
             }
@@ -140,18 +148,18 @@ private struct SliceDetailView: View {
       }
       .frame(width: 80, alignment: .leading)
       .foregroundColor(.secondary)
-
+      
       Group {
         LabeledView(label: "Rx Ant", value: slice.rxAnt)
         LabeledView(label: "Tx Ant", value: slice.txAnt)
         LabeledView(label: "DAX_channel", value: IntegerFormat(slice.daxChannel))
         LabeledView(label: "DAX_clients", value: IntegerFormat(slice.daxClients))
-       }
+      }
       .frame(width: 110, alignment: .leading)
       .foregroundColor(.secondary)
-
+      
       Group {
-       LabeledView(label: "Low", value: IntegerFormat(slice.filterLow))
+        LabeledView(label: "Low", value: IntegerFormat(slice.filterLow))
         LabeledView(label: "High", value: IntegerFormat(slice.filterHigh))
         ToggleView(label: "Active", isOn: slice.active)
         ToggleView(label: "Locked", isOn: slice.locked)
@@ -171,7 +179,7 @@ private func IntegerFormat(_ value: Int) -> String {
 
 #Preview {
   PanadapterSubView(handle: 1, filters: [])
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

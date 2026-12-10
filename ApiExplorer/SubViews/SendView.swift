@@ -22,20 +22,24 @@ extension View {
 public struct SendView: View {
   
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.commandToSend.rawValue) private var commandToSend = ""
+  @AppStorage(SettingsKey.clearOnSend.rawValue) private var clearOnSend = false
 
   public var body: some View {
-    @Bindable var settings = viewModel.settings
 
     HStack {
-      Button("Send") { viewModel.sendButtonTapped() }
+      Button("Send") {
+        viewModel.settings.reloadChangedPreferences()
+        viewModel.sendButtonTapped()
+      }
         .keyboardShortcut(.defaultAction)
         .disabled(viewModel.isConnected == false)
       
       HStack {
-        ClearableTextField(placeholder: "Command to send", text: $settings.commandToSend)
+        ClearableTextField(placeholder: "Command to send", text: $commandToSend)
         Spacer()
         //        Button("Clear on Send") {viewModel.settings.clearOnSend.toggle()}
-        Toggle("Clear on Send", isOn: $settings.clearOnSend)
+        Toggle("Clear on Send", isOn: $clearOnSend)
           .toggleStyle(CustomToggleStyle())
       }
     }
@@ -47,7 +51,7 @@ public struct SendView: View {
 
 #Preview {
   SendView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(width: 1000)
 }

@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct CwxSubView: View {
@@ -37,11 +36,10 @@ struct CwxSubView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
   CwxSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
     .frame(width: 1250)
 }

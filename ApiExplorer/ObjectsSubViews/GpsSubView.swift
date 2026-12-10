@@ -1,6 +1,6 @@
 //
 //  GpsSubView.swift
-//  SDRApi/ObjectsSubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -21,21 +21,25 @@ struct GpsSubView: View {
     if radio.gpsPresent {
       HeadingView
       DetailView
-      
     } else {
-      HStack(spacing: 0) {
-        Text("GPS")
-          .frame(width: labelWidth, alignment: .leading)
-          .accessibilityLabel("Amplifier column")
-          .foregroundStyle(.yellow)
-        
-        Text("----- NOT INSTALLED -----")
-          .foregroundStyle(.red)
-          .accessibilityLabel("Not installed")
-      }
+      NoGpsView
     }
   }
   
+  @ViewBuilder
+  private var NoGpsView: some View {
+    HStack(spacing: 0) {
+      Text("GPS")
+        .frame(width: labelWidth, alignment: .leading)
+        .accessibilityLabel("Amplifier column")
+        .foregroundStyle(.yellow)
+      
+      Text("----- NOT INSTALLED -----")
+        .foregroundStyle(.red)
+        .accessibilityLabel("Not installed")
+    }
+  }
+
   @ViewBuilder
   private var HeadingView: some View {
     HStack(spacing: 0) {
@@ -91,7 +95,7 @@ struct GpsSubView: View {
 
 #Preview {
   GpsSubView(labelWidth: 80, radio: Radio(Packet(.local, []), [], nil))
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(maxWidth: .infinity, alignment: .leading)
 }

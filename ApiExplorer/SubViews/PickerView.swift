@@ -15,6 +15,7 @@ import ApiPackage
 public struct PickerView: View {
   
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.isGui.rawValue) private var isGui = true
   
   @State var selectedRadioId: String? = nil
   @State var selectedStation: String = ""
@@ -29,10 +30,10 @@ public struct PickerView: View {
       
       HeaderView()
       
-      if (viewModel.settings.isGui && viewModel.api.radios.count == 0) || (!viewModel.settings.isGui && guiClients.count == 0) {
+      if (isGui && viewModel.api.radios.count == 0) || (!isGui && guiClients.count == 0) {
         NothingView()
       }
-      else if viewModel.settings.isGui {
+      else if isGui {
         GuiView(selectedRadioId: $selectedRadioId)
       }
       else {
@@ -47,6 +48,7 @@ public struct PickerView: View {
 }
 
 private struct HeaderView: View {
+  @AppStorage(SettingsKey.isGui.rawValue) private var isGui = true
   
   @Environment(ViewModel.self) private var viewModel
   
@@ -54,13 +56,13 @@ private struct HeaderView: View {
     
     HStack {
       Spacer()
-      Text("Select a \(viewModel.settings.isGui ? "RADIO" : "STATION")")
+      Text("Select a \(isGui ? "RADIO" : "STATION")")
         .font(.title)
       Spacer()
     }
     
     HStack(spacing: 0) {
-      Text("\(viewModel.settings.isGui ? "Radio" : "Station")")
+      Text("\(isGui ? "Radio" : "Station")")
         .frame(width: 200, alignment: .leading)
       
       Text("Type")
@@ -69,7 +71,7 @@ private struct HeaderView: View {
       Text("Status")
         .frame(width: 100, alignment: .leading)
       
-      Text("\(viewModel.settings.isGui  ?  "Station(s)" : "Radio")")
+      Text("\(isGui  ?  "Station(s)" : "Radio")")
         .frame(minWidth: 200, maxWidth: .infinity, alignment: .leading)
     }
     .padding(.leading, 10)
@@ -82,6 +84,7 @@ private struct HeaderView: View {
 }
 
 private struct NothingView: View {
+  @AppStorage(SettingsKey.isGui.rawValue) private var isGui = true
   
   @Environment(ViewModel.self) private var viewModel
   
@@ -91,7 +94,7 @@ private struct NothingView: View {
       Spacer()
       HStack {
         Spacer()
-        Text("----------  NO \(viewModel.settings.isGui ? "RADIOS" : "STATIONS") FOUND  ----------")
+        Text("----------  NO \(isGui ? "RADIOS" : "STATIONS") FOUND  ----------")
           .foregroundColor(.red)
         Spacer()
       }
@@ -101,12 +104,14 @@ private struct NothingView: View {
 }
 
 private struct GuiView: View {
+  @AppStorage(SettingsKey.defaultGui.rawValue) private var defaultGuiData: Data?
+  @AppStorage(SettingsKey.defaultSmartlinkGui.rawValue) private var defaultSmartlinkGuiData: Data?
   @Binding var selectedRadioId: String?
   @Environment(ViewModel.self) private var viewModel
 
   
   private func isDefaut(_ id: String) -> Bool {
-    return id == viewModel.settings.defaultGui?.radioId || id == viewModel.settings.defaultSmartlinkGui?.radioId
+    return id == defaultGuiData.flatMap(SelectionStorage.decodeSelection)?.radioId || id == defaultSmartlinkGuiData.flatMap(SelectionStorage.decodeSelection)?.radioId
   }
   
   var body: some View {
@@ -148,6 +153,8 @@ private struct GuiView: View {
 }
 
 private struct NonGuiView: View {
+  @AppStorage(SettingsKey.defaultNonGui.rawValue) private var defaultNonGuiData: Data?
+  @AppStorage(SettingsKey.defaultSmartlinkNonGui.rawValue) private var defaultSmartlinkNonGuiData: Data?
   let selectedRadioId: Binding<String?>
   let selectedStation: Binding<String>
   let guiClients: [GuiClient]
@@ -155,7 +162,7 @@ private struct NonGuiView: View {
   @Environment(ViewModel.self) private var viewModel
   
   private func isDefaut(_ id: String, _ station: String) -> Bool {
-    return [viewModel.settings.defaultNonGui, viewModel.settings.defaultSmartlinkNonGui].contains { $0?.radioId == id && $0?.station == station }
+    return [defaultNonGuiData.flatMap(SelectionStorage.decodeSelection), defaultSmartlinkNonGuiData.flatMap(SelectionStorage.decodeSelection)].contains { $0?.radioId == id && $0?.station == station }
   }
 
   var body: some View {
@@ -203,6 +210,8 @@ private struct NonGuiView: View {
 }
 
 private struct FooterView: View {
+  @AppStorage(SettingsKey.isGui.rawValue) private var isGui = true
+  @AppStorage(SettingsKey.stationName.rawValue) private var stationName = "ApiExplorer"
   let selectedRadioId: Binding<String?>
   let selectedStation: Binding<String>
   
@@ -231,7 +240,8 @@ private struct FooterView: View {
       Spacer()
       
       Button("Default") {
-        viewModel.pickerDefaultButtonTapped(PickerSelection(selectedRadioId.wrappedValue!, viewModel.settings.isGui ? viewModel.settings.stationName : selectedStation.wrappedValue, nil))
+        viewModel.settings.reloadChangedPreferences()
+        viewModel.pickerDefaultButtonTapped(PickerSelection(selectedRadioId.wrappedValue!, isGui ? stationName : selectedStation.wrappedValue, nil))
       }
       .disabled(selectedRadioId.wrappedValue == nil)
       
@@ -243,7 +253,8 @@ private struct FooterView: View {
       Spacer()
       
       Button("Connect") {
-        viewModel.pickerConnectButtonTapped(PickerSelection(selectedRadioId.wrappedValue!, viewModel.settings.isGui ? viewModel.settings.stationName : selectedStation.wrappedValue, nil))
+        viewModel.settings.reloadChangedPreferences()
+        viewModel.pickerConnectButtonTapped(PickerSelection(selectedRadioId.wrappedValue!, isGui ? stationName : selectedStation.wrappedValue, nil))
       }
       .keyboardShortcut(.defaultAction)
       .disabled(selectedRadioId.wrappedValue == nil)
@@ -256,5 +267,5 @@ private struct FooterView: View {
 
 #Preview("Picker") {
   PickerView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }

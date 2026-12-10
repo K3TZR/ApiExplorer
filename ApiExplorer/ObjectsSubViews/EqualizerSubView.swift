@@ -81,7 +81,7 @@ struct EqualizerSubView: View {
 
 #Preview {
   EqualizerSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

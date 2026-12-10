@@ -1,6 +1,6 @@
 //
 //  TransmitSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -81,7 +81,7 @@ struct TransmitSubView: View {
 
 #Preview {
   TransmitSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

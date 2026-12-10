@@ -16,22 +16,25 @@ import ApiPackage
 @Observable
 public final class MessagesModel: TcpProcessor {
   
-  public init(_ settings: SettingsModel) {
+  public init(_ settings: PreferencesStore) {
     _settings = settings
-    // Automatically re-filter when relevant settings change
-    withObservationTracking({
-      // Track the properties that affect filtering
+    observeFilterSettings()
+  }
+
+  private func observeFilterSettings() {
+    withObservationTracking {
       _ = _settings.messageFilter
       _ = _settings.messageFilterText
       _ = _settings.showReplies
       _ = _settings.ignoreGps
       _ = _settings.showPings
-    }, onChange: { [weak self] in
+    } onChange: { [weak self] in
       Task { @MainActor [weak self] in
         guard let self else { return }
         self.reFilter()
+        self.observeFilterSettings()
       }
-    })
+    }
   }
 
   // ----------------------------------------------------------------------------
@@ -54,7 +57,7 @@ public final class MessagesModel: TcpProcessor {
   // MARK: - Private properties
 
   private var allMessages = [TcpMessage]()
-  private let _settings: SettingsModel
+  private let _settings: PreferencesStore
   private var _startTime: Date?
 
   private var intervalFormatter: NumberFormatter = {

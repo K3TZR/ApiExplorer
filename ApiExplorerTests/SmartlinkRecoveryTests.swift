@@ -8,7 +8,7 @@ struct SmartlinkRecoveryTests {
         let suiteName = "SmartlinkRecoveryTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = SettingsModel(defaults)
+        let settings = PreferencesStore(defaults)
         settings.smartlinkEnabled = true
         let viewModel = ViewModel(settings)
 

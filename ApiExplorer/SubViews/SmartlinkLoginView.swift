@@ -13,12 +13,12 @@ import SwiftUI
 public struct SmartlinkLoginView: View {
   
   @Environment(ViewModel.self) var viewModel
+  @AppStorage(SettingsKey.smartlinkUser.rawValue) private var smartlinkUser = ""
   
   @State var password = ""
   
   public var body: some View {
     @Bindable var viewModel = viewModel
-    @Bindable var settings = viewModel.settings
 
     VStack(spacing: 10) {
       Text( "Smartlink Login" ).font( .title2 )
@@ -30,7 +30,7 @@ public struct SmartlinkLoginView: View {
       Grid(alignment: .leading) {
         GridRow {
           Text( "User" ).frame(alignment: .leading)
-          TextField( "", text: $settings.smartlinkUser)
+          TextField( "", text: $smartlinkUser)
         }
         GridRow {
           Text( "Password").frame(alignment: .leading)
@@ -49,10 +49,10 @@ public struct SmartlinkLoginView: View {
         .keyboardShortcut( .cancelAction )
         
         Button("Log in" ) {
-          viewModel.smartlinkLoginButtonTapped(settings.smartlinkUser, password)
+          viewModel.smartlinkLoginButtonTapped(smartlinkUser, password)
         }
         .keyboardShortcut( .defaultAction )
-        .disabled( settings.smartlinkUser.isEmpty || password.isEmpty )
+        .disabled( smartlinkUser.isEmpty || password.isEmpty )
       }
     }
     .frame(width: 300)
@@ -65,5 +65,5 @@ public struct SmartlinkLoginView: View {
 
 #Preview() {
   SmartlinkLoginView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }

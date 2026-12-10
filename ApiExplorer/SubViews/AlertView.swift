@@ -15,9 +15,10 @@ public struct AlertView: View {
   
   @Environment(ViewModel.self) private var viewModel
   @Environment(\.dismiss) var dismiss
+  @AppStorage(SettingsKey.alertOnError.rawValue) private var alertOnError = true
+  @AppStorage(SettingsKey.alertOnWarning.rawValue) private var alertOnWarning = true
   
   public var body: some View {
-    @Bindable var settings = viewModel.settings
     
     VStack(alignment: .center, spacing: 20) {
       Text(viewModel.alertInfo?.title ?? "An Unknown event has been logged")
@@ -44,13 +45,13 @@ public struct AlertView: View {
         if !simpleAlert {
           HStack(spacing: 5) {
             Text("Show:    Errors")
-            Toggle("", isOn: $settings.alertOnError)
+            Toggle("", isOn: $alertOnError)
               .labelsHidden()
           }
 
           HStack(spacing: 5) {
             Text("Warnings")
-            Toggle("Warnings", isOn: $settings.alertOnWarning)
+            Toggle("Warnings", isOn: $alertOnWarning)
               .labelsHidden()
           }
         }
@@ -71,10 +72,10 @@ public struct AlertView: View {
 
 #Preview("Normal)") {
   AlertView(simpleAlert: false)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }
 
 #Preview("Simple") {
   AlertView(simpleAlert: true)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }

@@ -65,6 +65,6 @@ struct AtuSubView: View {
 
 #Preview {
   AtuSubView(labelWidth: 80, radio: nil)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
     .frame(width: 1000)
 }

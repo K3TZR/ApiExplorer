@@ -331,6 +331,7 @@ private struct VitaHexView: View {
 }
 
 private struct VitaTimingView: View {
+  @AppStorage(SettingsKey.discoveryPort.rawValue) private var discoveryPort = 4992
   let start = Date()
   
   @Environment(ViewModel.self) private var viewModel
@@ -339,7 +340,6 @@ private struct VitaTimingView: View {
   let timeLimit: TimeInterval = 3
   
   var body: some View {
-    @Bindable var settings = viewModel.settings
     
     TimelineView(.periodic(from: start, by: 1)) { context in
       
@@ -424,7 +424,7 @@ private struct VitaTimingView: View {
         // Footer
         HStack(spacing: 5) {
           Text("UDP Port:")
-          Text(viewModel.settings.discoveryPort, format: .number)
+          Text(discoveryPort, format: .number)
           
           Spacer()
           

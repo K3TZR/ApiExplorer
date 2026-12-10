@@ -1,6 +1,6 @@
 //
 //  RadioSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -17,6 +17,7 @@ struct RadioSubView: View {
   
   @Environment(ViewModel.self) var viewModel
   
+  @AppStorage(SettingsKey.radioObjectFilters.rawValue) private var radioFiltersData = SelectionStorage.encodeFilters(Set<RadioObjectFilter>())
   private let labelWidth: CGFloat = 200
   
   var body: some View {
@@ -30,7 +31,7 @@ struct RadioSubView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       
       if viewMode != .messages {
-        DetailView(filters: viewModel.settings.radioObjectFilters, radio: radio)
+        DetailView(filters: SelectionStorage.decodeFilters(RadioObjectFilter.self, from: radioFiltersData) ?? [], radio: radio)
       }
       //      }
     } else {
@@ -110,19 +111,20 @@ struct RadioSubView: View {
 }
 
 private struct DetailView: View {
-  let filters: Set<String>
+  let filters: Set<RadioObjectFilter>
   let radio: Radio
   
   @Environment(ViewModel.self) var viewModel
   
   private let labelWidth: CGFloat = 80
+  @AppStorage(SettingsKey.fontSize.rawValue) private var fontSize = Preferences.fontSize
   
   var body: some View {
     ScrollView([.vertical]) {
       VStack(alignment: .leading, spacing: 4) {
         
         ForEach(RadioObjectFilter.allCases, id: \.self) { filter in
-          if filters.contains(filter.rawValue) {
+          if filters.contains(filter) {
             switch filter {
             case .amplifiers: AmplifierSubView(labelWidth: labelWidth)
             case .atu: AtuSubView(labelWidth: labelWidth, radio: radio)
@@ -134,7 +136,7 @@ private struct DetailView: View {
             case .memories: MemorySubView(labelWidth: labelWidth)
             case .meters: MeterSubView(labelWidth: labelWidth)
             case .streams: StreamSubView(labelWidth: labelWidth)
-            case .profiles: ProfileSubView()
+            case .profiles: ProfileSubView(labelWidth: labelWidth)
             case .tnfs: TnfSubView(labelWidth: labelWidth)
             case .transmit: TransmitSubView(labelWidth: labelWidth)
             case .usbCables: UsbCableSubView(labelWidth: labelWidth)
@@ -147,7 +149,7 @@ private struct DetailView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .textSelection(.enabled)
-      .font(.system(size: CGFloat(viewModel.settings.fontSize), weight: .regular, design: .monospaced))
+      .font(.system(size: CGFloat(fontSize), weight: .regular, design: .monospaced))
     }
   }
 }
@@ -156,7 +158,7 @@ private struct DetailView: View {
 
 #Preview {
   RadioSubView(radio: nil, viewMode: .all)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

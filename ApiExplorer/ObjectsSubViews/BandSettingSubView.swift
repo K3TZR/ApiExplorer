@@ -98,7 +98,7 @@ struct BandSettingSubView: View {
 
 #Preview {
   BandSettingSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(width: 1250)
 }

@@ -66,11 +66,13 @@ struct GuiClientSubView: View {
     let handle: UInt32
     
     @Environment(ViewModel.self) private var viewModel
+    @AppStorage(SettingsKey.fontSize.rawValue) private var fontSize = Preferences.fontSize
+    @AppStorage(SettingsKey.stationObjectFilters.rawValue) private var stationFiltersData = SelectionStorage.encodeFilters(Set([StationObjectFilter.panadapters, .waterfalls, .slices, .meters]))
     
     var body: some View {
       ScrollView([.vertical]) {
         VStack(alignment: .leading) {
-          PanadapterSubView(handle: handle, filters: viewModel.settings.stationObjectFilters)
+          PanadapterSubView(handle: handle, filters: SelectionStorage.decodeFilters(StationObjectFilter.self, from: stationFiltersData) ?? [])
 #if os(macOS)
             .background(AlwaysVisibleScroller())
 #endif
@@ -79,7 +81,7 @@ struct GuiClientSubView: View {
       .scrollIndicators(.visible, axes: .vertical)
       .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
       .textSelection(.enabled)
-      .font(.system(size: CGFloat(viewModel.settings.fontSize), weight: .regular, design: .monospaced))
+      .font(.system(size: CGFloat(fontSize), weight: .regular, design: .monospaced))
     }
   }
 }
@@ -114,7 +116,7 @@ private struct AlwaysVisibleScroller: NSViewRepresentable {
 
 #Preview {
   GuiClientSubView(radio: nil, viewMode: .messages)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 
     .frame(width: 1250)
 }

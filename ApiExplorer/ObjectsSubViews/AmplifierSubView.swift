@@ -81,7 +81,6 @@ struct AmplifierSubView: View {
           .accessibilityLabel("State: \(amplifier.state)")
       }
       .foregroundStyle(.secondary)
-      .textSelection(.enabled)
     }
   }
 }
@@ -90,7 +89,7 @@ struct AmplifierSubView: View {
 
 #Preview {
   AmplifierSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
     .frame(width: 1250)
 }
 

@@ -1,6 +1,6 @@
 //
 //  TesterSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/25/22.
 //
@@ -61,7 +61,7 @@ struct TesterSubView: View {
 
 #Preview {
   TesterSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

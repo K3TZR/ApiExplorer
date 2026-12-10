@@ -1,6 +1,6 @@
 //
 //  ProfileSubView.swift
-//  ApiExplorer
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 4/12/25.
 //
@@ -9,15 +9,12 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct ProfileSubView: View {
-
-  @Environment(ViewModel.self) private var viewModel
+  let labelWidth: CGFloat
   
-  // Consistent label width for alignment
-  private let labelWidth: CGFloat = 80
+  @Environment(ViewModel.self) private var viewModel
   
   private func name(_ id: String) -> String {
     id.components(separatedBy: " ").first ?? "???"
@@ -26,69 +23,80 @@ struct ProfileSubView: View {
   var body: some View {
     Grid(alignment: .topLeading, horizontalSpacing: 20, verticalSpacing: 5) {
       if viewModel.api.profiles.count > 0 {
-        HeaderView(labelWidth: labelWidth)
-        
-        ForEach(viewModel.api.profiles.sorted(by: { $0.id < $1.id }), id: \.id) { profile in
-          GridRow {
-            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-              .frame(width: labelWidth)
-
-            Text(name(profile.id).uppercased())
-              .accessibilityLabel("ID: \(name(profile.id).uppercased())")
-            Text(profile.current.isEmpty ? "-none-" : profile.current)
-              .foregroundStyle(profile.current.isEmpty ? .red : .secondary)
-              .accessibilityLabel("Current: \(profile.current.isEmpty ? "None" : profile.current)")
-            Text(profile.list.joined(separator: ", "))
-              .foregroundStyle(.secondary)
-              .accessibilityLabel("List: \(profile.list.joined(separator: ", "))")
-          }
-        }
+        HeadingView
+        DetailView
         
       } else {
-        GridRow {
-          Text("Profiles")
-            .frame(width: labelWidth, alignment: .leading)
-            .accessibilityLabel("Profiles column")
-            .foregroundStyle(.yellow)
-
-          Text("----- NONE -----")
-            .foregroundStyle(.red)
-            .accessibilityLabel("None present")
-        }
+        NoProfilesView
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
-}
-
-private struct HeaderView: View {
-  let labelWidth: CGFloat
-
-  var body: some View {
-    GridRow {
+  
+  @ViewBuilder
+  private var NoProfilesView: some View {
+    HStack(spacing: 0) {
       Text("Profiles")
         .frame(width: labelWidth, alignment: .leading)
         .accessibilityLabel("Profiles column")
+        .foregroundStyle(.yellow)
+      
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
+        .accessibilityLabel("None")
+    }
+  }
 
-      Text("ID")
-        .frame(width: 50, alignment: .leading)
-        .accessibilityLabel("ID column")
+  @ViewBuilder
+  private var HeadingView: some View {
+    HStack(spacing: 0) {
+      Text("Profiles")
+        .frame(width: labelWidth, alignment: .leading)
+        .accessibilityLabel("Profiles")
+      
+      Group {
+        Text("ID")
+          .accessibilityLabel("ID")
+        Text("Current")
+          .accessibilityLabel("Current")
+      }
+      .frame(width: 80, alignment: .leading)
 
-      Text("Current")
-        .accessibilityLabel("Current column")
       Text("List")
-        .accessibilityLabel("List column")
+        .accessibilityLabel("List")
     }
     .foregroundStyle(.yellow)
   }
+  
+  @ViewBuilder
+  private var DetailView: some View {
+    ForEach(viewModel.api.profiles.sorted(by: { $0.id < $1.id }), id: \.id) { profile in
+      HStack(spacing: 0) {
+        Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+          .frame(width: labelWidth)
+        
+        Group {
+          Text(name(profile.id).uppercased())
+            .accessibilityLabel("ID: \(name(profile.id).uppercased())")
+          Text(profile.current.isEmpty ? "-none-" : profile.current)
+            .foregroundStyle(profile.current.isEmpty ? .red : .secondary)
+            .accessibilityLabel("Current: \(profile.current.isEmpty ? "None" : profile.current)")
+        }
+        .frame(width: 80, alignment: .leading)
+
+        Text(profile.list.joined(separator: ", "))
+          .foregroundStyle(.secondary)
+          .accessibilityLabel("List: \(profile.list.joined(separator: ", "))")
+      }
+    }
+  }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
-  ProfileSubView()
-    .environment(ViewModel(SettingsModel()))
+  ProfileSubView(labelWidth: 80)
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

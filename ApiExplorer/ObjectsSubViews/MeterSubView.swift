@@ -123,7 +123,7 @@ private struct MeterRow: View {
 
 #Preview {
   MeterSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(width: 1000)
 }

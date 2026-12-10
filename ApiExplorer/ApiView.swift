@@ -28,6 +28,9 @@ public enum ViewMode: String {
 struct ApiView: View {
   
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.viewMode.rawValue) private var viewMode = ViewMode.all
+  @AppStorage(SettingsKey.alertOnWarning.rawValue) private var alertOnWarning = true
+  @AppStorage(SettingsKey.alertOnError.rawValue) private var alertOnError = true
   
   var body: some View {
     @Bindable var viewModel = viewModel
@@ -43,7 +46,7 @@ struct ApiView: View {
           .frame(height: 2)
           .background(Color.gray)
         
-        ObjectsMessagesSplitView(viewMode: viewModel.settings.viewMode)
+        ObjectsMessagesSplitView(viewMode: viewMode)
       }
 #if os(macOS)
       .frame(minWidth: 1200, maxWidth: .infinity, minHeight: 600, alignment: .leading)
@@ -68,18 +71,18 @@ struct ApiView: View {
 #endif
       
       // Toolbar
-      .apiToolbar(viewModel: viewModel)
+      .apiToolbar(viewModel: viewModel, viewMode: $viewMode)
       
       // LogAlert Warning Notification
       .onReceive(NotificationCenter.default.publisher(for: Notification.Name.logAlertWarning)
         .receive(on: RunLoop.main)) { note in
-          handleLogAlert(note, when: viewModel.settings.alertOnWarning)
+          handleLogAlert(note, when: alertOnWarning)
         }
 
       // LogAlert Error Notification
       .onReceive(NotificationCenter.default.publisher(for: Notification.Name.logAlertError)
         .receive(on: RunLoop.main)) { note in
-          handleLogAlert(note, when: viewModel.settings.alertOnError)
+          handleLogAlert(note, when: alertOnError)
         }
     }
   }
@@ -115,7 +118,7 @@ extension ApiView {
 // MARK: - Toolbar
 
 extension View {
-  func apiToolbar(viewModel: ViewModel) -> some View {
+  func apiToolbar(viewModel: ViewModel, viewMode: Binding<ViewMode>) -> some View {
     let isMultiflex: Bool = {
       if let activeSelection = viewModel.api.activeSelection,
          let radio = viewModel.api.radios.first(where: { $0.id == activeSelection.radioId }) {
@@ -126,10 +129,14 @@ extension View {
 
     return self.toolbar {
       ToolbarItemGroup(placement: .navigation) {
-        Label("Toggle View Mode", systemImage: viewModel.settings.viewMode.rawValue)
+        Label("Toggle View Mode", systemImage: viewMode.wrappedValue.rawValue)
           .font(.title2)
           .onTapGesture {
-            viewModel.toggleViewMode()
+            switch viewMode.wrappedValue {
+            case .messages: viewMode.wrappedValue = .all
+            case .objects: viewMode.wrappedValue = .messages
+            case .all: viewMode.wrappedValue = .objects
+            }
           }
       }
 
@@ -183,7 +190,7 @@ extension View {
 
 #Preview {
   ApiView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 #if os(macOS)
     .frame(minWidth: 900, maxWidth: .infinity, minHeight: 700, maxHeight: .infinity)
     .padding(10)

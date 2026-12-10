@@ -1,6 +1,6 @@
 //
 //  WaveformSubView.swift
-//  ApiExplorer
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 5/7/25.
 //
@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct WaveformSubView: View {
@@ -20,20 +19,25 @@ struct WaveformSubView: View {
   var body: some View {
     
     if viewModel.api.waveform.list.isEmpty {
-      HStack(spacing: 0) {
-        Text("Waveforms")
-          .frame(width: 80, alignment: .leading)
-          .foregroundStyle(.yellow)
-        
-        Text("----- NONE -----")
-          .foregroundStyle(.red)
-          .frame(width: 250, alignment: .leading)
-      }
+      NoWaveformView
     } else {
       VStack(alignment: .leading, spacing: 0){
         HeadingView
         DetailView
       }
+    }
+  }
+  
+  @ViewBuilder
+  private var NoWaveformView: some View {
+    HStack(spacing: 0) {
+      Text("Waveforms")
+        .frame(width: 80, alignment: .leading)
+        .foregroundStyle(.yellow)
+      
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
+        .frame(width: 250, alignment: .leading)
     }
   }
   
@@ -60,12 +64,11 @@ struct WaveformSubView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
   WaveformSubView(labelWidth: 80)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(minWidth: 1000)
 }

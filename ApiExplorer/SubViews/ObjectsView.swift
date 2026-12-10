@@ -14,8 +14,23 @@ import ApiPackage
 
 public struct ObjectsView: View {
   let viewMode: ViewMode
+  var section: Section = .both
+
+  enum Section {
+    case radio, station, both
+  }
   
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.radioObjectFilters.rawValue) private var radioFiltersData = SelectionStorage.encodeFilters(Set<RadioObjectFilter>())
+  private var radioObjectFilters: Set<RadioObjectFilter> {
+    get { SelectionStorage.decodeFilters(RadioObjectFilter.self, from: radioFiltersData) ?? [] }
+    nonmutating set { radioFiltersData = SelectionStorage.encodeFilters(newValue) }
+  }
+  @AppStorage(SettingsKey.stationObjectFilters.rawValue) private var stationFiltersData = SelectionStorage.encodeFilters(Set([StationObjectFilter.panadapters, .waterfalls, .slices, .meters]))
+  private var stationObjectFilters: Set<StationObjectFilter> {
+    get { SelectionStorage.decodeFilters(StationObjectFilter.self, from: stationFiltersData) ?? [] }
+    nonmutating set { stationFiltersData = SelectionStorage.encodeFilters(newValue) }
+  }
   
 //  @State private var selectedFilters: Set<String> = []
   @State private var showObjectFilterSettings: Bool = false
@@ -29,10 +44,10 @@ public struct ObjectsView: View {
   }
   
   public var body: some View {
-    @Bindable var settings = viewModel.settings
     
     // Custom vertical split, works for macOS and iOS
     VStack(alignment: .leading, spacing: 10) {
+      if section != .station {
       if viewMode != .messages {
         HStack {
           Button("RADIO Properties") {showObjectFilterSettings.toggle()}
@@ -41,17 +56,22 @@ public struct ObjectsView: View {
                 .padding(10)
             }
 
-          Text(settings.radioObjectFilters.map(\.self).joined(separator: ", "))
+          Text(radioObjectFilters.map(\.rawValue).sorted().joined(separator: ", "))
         }
       }
       
       RadioSubView(radio: radio, viewMode: viewMode)
         .frame(maxWidth: .infinity)
       
-      Divider()
-        .frame(height: 2)
-        .background(Color.gray)
-      
+      }
+
+      if section == .both {
+        Divider()
+          .frame(height: 2)
+          .background(Color.gray)
+      }
+
+      if section != .radio {
       if viewMode != .messages {
         HStack {
           Button("STATION Properties") {showStationFilterSettings.toggle()}
@@ -60,23 +80,27 @@ public struct ObjectsView: View {
                 .padding(10)
             }
 
-          Text(settings.stationObjectFilters.map(\.self).joined(separator: ", "))
+          Text(stationObjectFilters.map(\.rawValue).sorted().joined(separator: ", "))
         }
       }
       
       GuiClientSubView(radio: radio, viewMode: viewMode)
         .frame(maxWidth: .infinity)
+      }
     }
   }
 }
 
 public struct ObjectsFilterPopover: View {
 
-  @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.radioObjectFilters.rawValue) private var radioFiltersData = SelectionStorage.encodeFilters(Set<RadioObjectFilter>())
+  private var radioObjectFilters: Set<RadioObjectFilter> {
+    get { SelectionStorage.decodeFilters(RadioObjectFilter.self, from: radioFiltersData) ?? [] }
+    nonmutating set { radioFiltersData = SelectionStorage.encodeFilters(newValue) }
+  }
   @Environment(\.dismiss) var dismiss
 
   public var body: some View {
-    @Bindable var settings = viewModel.settings
 
     VStack(alignment: .leading) {
       Text("Choose ONE or MORE")
@@ -91,7 +115,7 @@ public struct ObjectsFilterPopover: View {
       }
       .contentShape(Rectangle())
       .onTapGesture {
-        settings.radioObjectFilters = Set(RadioObjectFilter.allCases.map(\.rawValue))
+        radioObjectFilters = Set(RadioObjectFilter.allCases)
       }
       
       HStack {
@@ -100,7 +124,7 @@ public struct ObjectsFilterPopover: View {
       }
       .contentShape(Rectangle())
       .onTapGesture {
-        settings.radioObjectFilters.removeAll()
+        radioObjectFilters.removeAll()
       }
 
       Divider()
@@ -110,17 +134,17 @@ public struct ObjectsFilterPopover: View {
           Text(item.rawValue)
           
           Spacer()
-          if settings.radioObjectFilters.contains(item.rawValue) {
+          if radioObjectFilters.contains(item) {
             Image(systemName: "checkmark")
               .foregroundColor(.accentColor)
           }
         }
         .contentShape(Rectangle())
         .onTapGesture {
-          if settings.radioObjectFilters.contains(item.rawValue) {
-            settings.radioObjectFilters.remove(item.rawValue)
+          if radioObjectFilters.contains(item) {
+            radioObjectFilters.remove(item)
           } else {
-            settings.radioObjectFilters.insert(item.rawValue)
+            radioObjectFilters.insert(item)
           }
         }
         
@@ -131,11 +155,14 @@ public struct ObjectsFilterPopover: View {
 
 public struct StationsFilterPopover: View {
 
-  @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.stationObjectFilters.rawValue) private var stationFiltersData = SelectionStorage.encodeFilters(Set([StationObjectFilter.panadapters, .waterfalls, .slices, .meters]))
+  private var stationObjectFilters: Set<StationObjectFilter> {
+    get { SelectionStorage.decodeFilters(StationObjectFilter.self, from: stationFiltersData) ?? [] }
+    nonmutating set { stationFiltersData = SelectionStorage.encodeFilters(newValue) }
+  }
   @Environment(\.dismiss) var dismiss
 
   public var body: some View {
-    @Bindable var settings = viewModel.settings
 
     VStack {
       Text("Choose ONE or MORE")
@@ -150,7 +177,7 @@ public struct StationsFilterPopover: View {
       }
       .contentShape(Rectangle())
       .onTapGesture {
-        settings.stationObjectFilters = Set(StationObjectFilter.allCases.map(\.rawValue))
+        stationObjectFilters = Set(StationObjectFilter.allCases)
       }
       
       HStack {
@@ -159,7 +186,7 @@ public struct StationsFilterPopover: View {
       }
       .contentShape(Rectangle())
       .onTapGesture {
-        settings.stationObjectFilters.removeAll()
+        stationObjectFilters.removeAll()
       }
 
       Divider()
@@ -169,17 +196,17 @@ public struct StationsFilterPopover: View {
           Text(item.rawValue)
           
           Spacer()
-          if settings.stationObjectFilters.contains(item.rawValue) {
+          if stationObjectFilters.contains(item) {
             Image(systemName: "checkmark")
               .foregroundColor(.accentColor)
           }
         }
         .contentShape(Rectangle())
         .onTapGesture {
-          if settings.stationObjectFilters.contains(item.rawValue) {
-            settings.stationObjectFilters.remove(item.rawValue)
+          if stationObjectFilters.contains(item) {
+            stationObjectFilters.remove(item)
           } else {
-            settings.stationObjectFilters.insert(item.rawValue)
+            stationObjectFilters.insert(item)
           }
         }        
       }
@@ -192,7 +219,7 @@ public struct StationsFilterPopover: View {
 
 #Preview {
   ObjectsView(viewMode: .all)
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }
 
 // ----------------------------------------------------------------------------

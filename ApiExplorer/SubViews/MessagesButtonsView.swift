@@ -17,13 +17,16 @@ public struct MessagesButtonsView: View {
 //  let viewMode: ViewMode
 
   @Environment(ViewModel.self) private var viewModel
+  @AppStorage(SettingsKey.newLineBetweenMessages.rawValue) private var newLineBetweenMessages = Preferences.newLineBetweenMessages
+  @AppStorage(SettingsKey.showTimes.rawValue) private var showTimes = Preferences.showTimes
+  @AppStorage(SettingsKey.gotoBottom.rawValue) private var gotoBottom = false
+  @AppStorage(SettingsKey.showPings.rawValue) private var showPings = false
 
   @State private var isSaving: Bool = false
   @State private var document: SaveDocument?
 
   public var body: some View {
     @Bindable var viewModel = viewModel
-    @Bindable var settings = viewModel.settings
 
     VStack(alignment: .leading) {
       HStack( spacing: 10) {
@@ -33,11 +36,11 @@ public struct MessagesButtonsView: View {
 //        if viewMode == .messages || viewMode == .all {
           
           HStack(spacing: 5) {
-            Toggle("Spacing", isOn: $settings.newLineBetweenMessages)
-            Toggle("Times", isOn: $settings.showTimes)
-            Toggle("Reverse", isOn: $settings.gotoBottom)
-            Toggle("Pings", isOn: $settings.showPings)
-              .onChange(of: settings.showPings) {
+            Toggle("Spacing", isOn: $newLineBetweenMessages)
+            Toggle("Times", isOn: $showTimes)
+            Toggle("Reverse", isOn: $gotoBottom)
+            Toggle("Pings", isOn: $showPings)
+              .onChange(of: showPings) {
                 if $1 == false { viewModel.messages.removePings() }
               }
           }
@@ -76,7 +79,7 @@ public struct MessagesButtonsView: View {
 
 #Preview {
   MessagesButtonsView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
   
     .frame(width: 1000)
 }

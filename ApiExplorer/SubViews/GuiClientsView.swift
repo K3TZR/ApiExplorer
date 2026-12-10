@@ -165,5 +165,5 @@ private struct FooterView: View {
 
 #Preview("GuiClientsView") {
   GuiClientsView()
-    .environment(ViewModel(SettingsModel()))
+    .environment(ViewModel(PreferencesStore()))
 }

@@ -1,6 +1,6 @@
 //
 //  MeterSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/24/22.
 //
@@ -132,7 +132,7 @@ private func showMeter(_ sliceId: UInt32?, _ handle: UInt32, _ source: String, _
 
 //#Preview {
 //  SliceMeterSubView()
-//    .environment(ViewModel(SettingsModel()))
+//    .environment(ViewModel(PreferencesStore()))
 //
 //    .frame(width: 1000)
 //}
