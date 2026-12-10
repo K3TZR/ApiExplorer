@@ -89,9 +89,9 @@ struct GpsSubView: View {
 
 // MARK: - Preview
 
-//#Preview {
-//  GpsSubView(labelWidth: 80, radio: Radio(), gps: Gps())
-//    .environment(ViewModel(SettingsModel()))
-//  
-//    .frame(width: 1000)
-//}
+#Preview {
+  GpsSubView(labelWidth: 80, radio: Radio(Packet(.local, []), [], nil))
+    .environment(ViewModel(SettingsModel()))
+  
+    .frame(maxWidth: .infinity, alignment: .leading)
+}

@@ -1,6 +1,6 @@
 //
 //  AmplifierSubView.swift
-//  SDRApi/ObjectsSubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/24/22.
 //
@@ -15,21 +15,11 @@ struct AmplifierSubView: View {
   let labelWidth: CGFloat
   
   @Environment(ViewModel.self) private var viewModel
-
+  
   var body: some View {
     
     if viewModel.api.amplifiers.isEmpty {
-      HStack(spacing: 0) {
-        Text("AMP")
-          .frame(width: labelWidth, alignment: .leading)
-          .accessibilityLabel("Amplifier column")
-          .foregroundStyle(.yellow)
-                
-        Text("----- NONE -----")
-          .foregroundStyle(.red)
-          .accessibilityLabel("None")
-      }
-    
+      NoAmplifierView
     } else {
       VStack(alignment: .trailing, spacing: 0) {
         HeadingView
@@ -37,7 +27,21 @@ struct AmplifierSubView: View {
       }
     }
   }
-
+  
+  @ViewBuilder
+  private var NoAmplifierView: some View {
+    HStack(spacing: 0) {
+      Text("AMP")
+        .frame(width: labelWidth, alignment: .leading)
+        .accessibilityLabel("Amplifier column")
+        .foregroundStyle(.yellow)
+      
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
+        .accessibilityLabel("None")
+    }
+  }
+  
   @ViewBuilder
   private var HeadingView: some View {
     HStack(spacing: 0) {
@@ -56,7 +60,7 @@ struct AmplifierSubView: View {
         .accessibilityLabel("State column")
     }
   }
-
+  
   @ViewBuilder
   private var DetailView: some View {
     ForEach(viewModel.api.amplifiers) { amplifier in

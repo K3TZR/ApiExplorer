@@ -1,6 +1,6 @@
 //
 //  PanadapterSubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/24/22.
 //
@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct PanadapterSubView: View {
@@ -79,30 +78,17 @@ private struct PanadapterDetailView: View {
   
   var body: some View {
     
-    Grid(alignment: .leading, horizontalSpacing: 10) {
-      
-      GridRow {
-        Text("PANADAPTER")
-          .frame(width: 110, alignment: .leading)
-          .foregroundStyle(.yellow)
-
-        Text("ID")
-        Text(panadapter.id.hex)
-          .foregroundStyle(.secondary)
-          .gridColumnAlignment(.trailing)
-        
-        Text("Bandwidth")
-        Text(panadapter.bandwidth, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
-        
-        Text("Center")
-        Text(panadapter.center, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
+    HStack(spacing: 0) {
+      Text("PANADAPTER")
+        .frame(width: 110, alignment: .leading)
+        .foregroundStyle(.yellow)
+      Group {
+        LabeledView(label: "ID", value: panadapter.id.hex)
+        LabeledView(label: "Bandwidth", value: IntegerFormat(panadapter.bandwidth))
+        LabeledView(label: "Center", value: IntegerFormat(panadapter.center))
       }
+      .frame(width: 150, alignment: .leading)
+      .foregroundColor(.secondary)
     }
     .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
   }
@@ -113,40 +99,20 @@ private struct WaterfallDetailView: View {
   
   var body: some View {
     
-    Grid(alignment: .leading, horizontalSpacing: 10) {
-      GridRow {
-        Text("WATERFALL")
-          .frame(width: 110, alignment: .trailing)
-          .foregroundStyle(.yellow)
-
-        Text("ID")
-        Text(waterfall.id.hex)
-          .foregroundStyle(.secondary)
-          .gridColumnAlignment(.trailing)
-        
-        Text("Auto Black")
-        Text("\(waterfall.autoBlackEnabled ? "Y" : "N")")
-          .foregroundStyle(waterfall.autoBlackEnabled ? .green : .red)
-          .gridColumnAlignment(.trailing)
-        
-        Text("Color Gain")
-        Text(waterfall.colorGain, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
-        
-        Text("Black Level")
-        Text(waterfall.blackLevel, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
-        
-        Text("Duration")
-        Text(waterfall.lineDuration, format: .number)
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
+    HStack(spacing: 0) {
+      Text("WATERFALL")
+        .frame(width: 110, alignment: .trailing)
+        .foregroundStyle(.yellow)
+      
+      Group {
+        LabeledView(label: "ID", value: waterfall.id.hex)
+        ToggleView(label: "Auto Black", isOn: waterfall.autoBlackEnabled)
+        LabeledView(label: "Color Gain", value: IntegerFormat(waterfall.colorGain))
+        LabeledView(label: "Black Level", value: IntegerFormat(waterfall.blackLevel))
+        LabeledView(label: "Duration", value: IntegerFormat(waterfall.lineDuration))
       }
+      .frame(width: 120, alignment: .leading)
+      .foregroundColor(.secondary)
     }
     .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
   }
@@ -157,75 +123,50 @@ private struct SliceDetailView: View {
   
   var body: some View {
     
-    Grid(alignment: .leading, horizontalSpacing: 10) {
-      GridRow {
-        Text("SLICE")
-          .frame(width: 110, alignment: .trailing)
-          .foregroundStyle(.yellow)
-
-        Text("ID")
-        Text(slice.id.hex)
-          .foregroundStyle(.secondary)
-          .gridColumnAlignment(.trailing)
-        
-        Text("Freq")
-        Text("\(slice.frequency)")
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
-        
-        Text("Mode")
-        Text("\(slice.mode)")
-          .foregroundStyle(.secondary)
-        
-        Text("Rx Ant")
-          .gridColumnAlignment(.leading)
-        
-        Text("\(slice.rxAnt)")
-          .foregroundStyle(.secondary)
-        
-        Text("Tx Ant")
-          .gridColumnAlignment(.leading)
-        
-        Text("\(slice.txAnt)")
-          .foregroundStyle(.secondary)
-        
-        Text("DAX_channel")
-        Text("\(slice.daxChannel)")
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-        
-        Text("DAX_clients")
-        Text("\(slice.daxClients)")
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-        
-        Text("Low")
-        Text("\(slice.filterLow)")
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
-        
-        Text("High")
-        Text("\(slice.filterHigh)")
-          .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .gridColumnAlignment(.trailing)
-        
-        Text("Active")
-        Text("\(slice.active ? "Y" : "N")")
-          .foregroundStyle(slice.active ? .green : .red)
-        
-        Text("Locked")
-        Text("\(slice.locked ? "Y" : "N")")
-          .foregroundStyle(slice.locked ? .green : .red)
+    HStack(spacing: 0) {
+      Text("SLICE")
+        .frame(width: 110, alignment: .trailing)
+        .foregroundStyle(.yellow)
+      
+      Group {
+        LabeledView(label: "ID", value: slice.id.hex)
+        LabeledView(label: "Freq", value: IntegerFormat(slice.frequency))
       }
+      .frame(width: 120, alignment: .leading)
+      .foregroundColor(.secondary)
+      
+      Group {
+        LabeledView(label: "Mode", value: slice.mode)
+      }
+      .frame(width: 80, alignment: .leading)
+      .foregroundColor(.secondary)
+
+      Group {
+        LabeledView(label: "Rx Ant", value: slice.rxAnt)
+        LabeledView(label: "Tx Ant", value: slice.txAnt)
+        LabeledView(label: "DAX_channel", value: IntegerFormat(slice.daxChannel))
+        LabeledView(label: "DAX_clients", value: IntegerFormat(slice.daxClients))
+       }
+      .frame(width: 110, alignment: .leading)
+      .foregroundColor(.secondary)
+
+      Group {
+       LabeledView(label: "Low", value: IntegerFormat(slice.filterLow))
+        LabeledView(label: "High", value: IntegerFormat(slice.filterHigh))
+        ToggleView(label: "Active", isOn: slice.active)
+        ToggleView(label: "Locked", isOn: slice.locked)
+      }
+      .frame(width: 80, alignment: .leading)
+      .foregroundColor(.secondary)
     }
     .frame(maxWidth: .infinity, alignment: .leading) // Ensure left alignment
   }
 }
 
-// ----------------------------------------------------------------------------
+private func IntegerFormat(_ value: Int) -> String {
+  value.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US")))
+}
+
 // MARK: - Preview
 
 #Preview {

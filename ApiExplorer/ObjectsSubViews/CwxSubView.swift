@@ -1,6 +1,6 @@
 //
 //  CwxSubView.swift
-//  SDRApi/ObjectsSubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 8/10/22.
 //
@@ -17,9 +17,6 @@ struct CwxSubView: View {
 
   @Environment(ViewModel.self) var viewModel
   
-  // Consistent label widths for alignment
-  private let dataWidth: CGFloat = 80
-
   var body: some View {
     let cwx = viewModel.api.cwx
     
@@ -34,7 +31,7 @@ struct CwxSubView: View {
           ToggleView(label: "QSK", isOn: cwx.qskEnabled, onText: "ON", offText: "OFF")
           LabeledView(label: "Speed", value: cwx.wpm.formatted(), valueColor: .secondary)
         }
-        .frame(width: dataWidth, alignment: .leading)
+        .frame(width: 80, alignment: .leading)
       }
     }
   }

@@ -1,6 +1,6 @@
 //
 //  EqualizerSubView.swift
-//  SDRApi/ObjectsSubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 8/8/22.
 //
@@ -17,13 +17,11 @@ struct EqualizerSubView: View {
   @Environment(ViewModel.self) private var viewModel
 
   var body: some View {
-    
     VStack(alignment: .leading, spacing: 0) {
       HeadingView
       DetailView
     }
   }
-  
   
   @ViewBuilder
   private var HeadingView: some View {
@@ -50,10 +48,8 @@ struct EqualizerSubView: View {
     .foregroundStyle(.yellow)
   }
   
-  
   @ViewBuilder
   private var DetailView: some View {
-    
     ForEach(viewModel.api.equalizers) { eq in
       HStack(spacing: 0) {
         Group {

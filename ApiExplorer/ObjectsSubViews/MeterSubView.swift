@@ -1,6 +1,6 @@
 //
 //  MeterSubView.swift
-//  ApiExplorer
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 3/6/25.
 //
@@ -10,7 +10,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct MeterSubView: View {
@@ -57,7 +56,6 @@ struct MeterSubView: View {
     }
     .foregroundStyle(.yellow)
   }
-  
   
   @ViewBuilder
   private var DetailView: some View {

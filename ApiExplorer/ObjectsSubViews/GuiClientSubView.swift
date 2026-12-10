@@ -1,6 +1,6 @@
 //
 //  GuiClientSubView.swift
-//  SDRApi/ObjectsSubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct GuiClientSubView: View {
@@ -17,7 +16,6 @@ struct GuiClientSubView: View {
   let viewMode: ViewMode
   
   var body: some View {
-    
     VStack(alignment: .leading, spacing: 0) {
       HeadingView
     }
@@ -52,15 +50,13 @@ struct GuiClientSubView: View {
             .frame(alignment: .leading)
             .foregroundColor(.secondary)
         }
-        
-        if viewMode != .messages {
-          DetailView(handle: guiClient.handle.handle!)
-        }
-        
         if radio.guiClients.last != guiClient {
           Divider()
             .frame(height: 2)
             .background(Color.gray)
+        }
+        if viewMode != .messages {
+          DetailView(handle: guiClient.handle.handle!)
         }
       }
     }
@@ -87,23 +83,23 @@ struct GuiClientSubView: View {
     }
   }
 }
-  
+
 #if os(macOS)
 private struct AlwaysVisibleScroller: NSViewRepresentable {
   func makeNSView(context: Context) -> ScrollerConfigurationView {
     ScrollerConfigurationView()
   }
-
+  
   func updateNSView(_ view: ScrollerConfigurationView, context: Context) {
     view.configureScroller()
   }
-
+  
   final class ScrollerConfigurationView: NSView {
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
       configureScroller()
     }
-
+    
     func configureScroller() {
       guard let scrollView = enclosingScrollView else { return }
       scrollView.scrollerStyle = .legacy
@@ -114,12 +110,11 @@ private struct AlwaysVisibleScroller: NSViewRepresentable {
 }
 #endif
 
-  // ----------------------------------------------------------------------------
-  // MARK: - Preview
-  
-  //#Preview {
-  //  GuiClientSubView()
-  //    .environment(ViewModel(SettingsModel()))
-  //
-  //    .frame(width: 1250)
-  //}
+// MARK: - Preview
+
+#Preview {
+  GuiClientSubView(radio: nil, viewMode: .messages)
+    .environment(ViewModel(SettingsModel()))
+
+    .frame(width: 1250)
+}

@@ -1,6 +1,6 @@
 //
 //  BandSettingsSubView.swift
-//  SDRApi/ObjectsSubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -19,19 +19,23 @@ struct BandSettingSubView: View {
   var body: some View {
     
     if viewModel.api.bandSettings.isEmpty {
-      HStack {
-        Color.clear
-          .frame(width: labelWidth)
-        Text("----- NONE -----")
-          .foregroundStyle(.red)
-      }
-      
+      NoBandSettingView
     } else {
       VStack(alignment: .leading, spacing: 0) {
         HeadingView
         DetailView
       }
       .textSelection(.enabled)
+    }
+  }
+  
+  @ViewBuilder
+  private var NoBandSettingView: some View {
+    HStack {
+      Color.clear
+        .frame(width: labelWidth)
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
     }
   }
   

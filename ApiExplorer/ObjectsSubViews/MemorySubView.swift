@@ -1,6 +1,6 @@
 //
 //  MemorySubView.swift
-//  Api6000/SubViews
+//  ApiExplorer/ObjectsSubViews
 //
 //  Created by Douglas Adams on 1/23/22.
 //
@@ -19,20 +19,24 @@ struct MemorySubView: View {
   var body: some View {
     
     if viewModel.api.memories.isEmpty {
-      HStack(spacing: 0) {
-        Color.clear
-          .frame(width: labelWidth)
-        
-        Text("----- NONE -----")
-          .foregroundStyle(.red)
-          .frame(width: 250, alignment: .leading)
-      }
-      
+      NoMemoryView
     } else {
       VStack(alignment: .trailing, spacing: 0) {
         HeadingView
         DetailView
       }
+    }
+  }
+  
+  @ViewBuilder
+  private var NoMemoryView: some View {
+    HStack(spacing: 0) {
+      Color.clear
+        .frame(width: labelWidth)
+      
+      Text("----- NONE -----")
+        .foregroundStyle(.red)
+        .frame(alignment: .leading)
     }
   }
   
@@ -80,7 +84,6 @@ struct MemorySubView: View {
     }
     .foregroundStyle(.yellow)
   }
-  
   
   @ViewBuilder
   private var DetailView: some View {

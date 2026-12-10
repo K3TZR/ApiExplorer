@@ -17,90 +17,116 @@ struct SliceMeterSubView: View {
   let handle: UInt32
   
   @Environment(ViewModel.self) private var viewModel
-
-  func showMeter(_ sliceId: UInt32?, _ source: String, _ group: String) -> Bool {
-    if sliceId == nil { return false }
-    if sliceClientHandle != handle { return false }
-    if source != "slc" { return false }
-    if UInt32(group) != sliceId { return false }
-    return true
-  }
   
   var body: some View {
     
-    Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 0) {
-      HeadingView()
-      ForEach(viewModel.api.meters ) { meter in
-        if showMeter(sliceId, meter.source, meter.group) {
-          DetailView(meter: meter)
-        }
-      }
+    VStack(alignment: .leading, spacing: 0) {
+      HeadingView
+      DetailView
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .textSelection(.enabled)
   }
-}
-
-private struct HeadingView: View {
   
-  var body: some View {
-
-    GridRow {
-      Color.clear.frame(width: 80).gridCellUnsizedAxes([.horizontal, .vertical])
-
+  @ViewBuilder
+  private var HeadingView: some View {
+    HStack(spacing: 0) {
       Text("METERS")
-        .frame(width: 80, alignment: .leading)
-
+        .frame(width: 110, alignment: .trailing)
+      
       Text("ID")
+        .frame(width: 40, alignment: .leading)
+      
       Text("Group")
-      Text("Source")
+        .frame(width: 100, alignment: .trailing)
+      
       Text("Name")
-      Text("Value")
-      Text("Units")
-      Text("Fps")
-      Text("Description")
+        .frame(width: 100, alignment: .trailing)
+      
+      Group {
+        Text("Value")
+        Text("Units")
+        Text("Fps")
+      }
+      .frame(width: 80, alignment: .trailing)
+      
+      Text("  Description")
+        .frame(alignment: .leading)
     }
-    .gridCellAnchor(.leading)
     .foregroundStyle(.yellow)
   }
-}
-
-private struct DetailView: View {
-  @ObservedObject var meter: Meter
   
-  func valueColor(_ value: Float, _ low: Float, _ high: Float) -> Color {
-    if value > high { return .red }
-    if value < low { return .yellow }
-    return .green
-  }
-  
-  @State var throttledValue: CGFloat = 0.0
-  
-  var body: some View {
-    
-    GridRow {
-      Color.clear.frame(width: 80).gridCellUnsizedAxes([.horizontal, .vertical])
-
-      Color.clear.frame(width: 80).gridCellUnsizedAxes([.horizontal, .vertical])
-
-      Text("\(meter.id)").monospacedDigit()
-      
-      Text(meter.group)
-      Text(meter.source)
-      Text(meter.name)
-      Text(String(format: "%-4.2f", throttledValue))
-        .help("        range: \(String(format: "%-4.2f", meter.low)) to \(String(format: "%-4.2f", meter.high))")
-        .foregroundColor(valueColor(meter.value, meter.low, meter.high))
-        .onReceive(meter.$value.throttle(for: 1, scheduler: RunLoop.main, latest: true)) { throttledValue = CGFloat($0) }
-        .monospacedDigit()
-      
-      Text(meter.units)
-      Text(String(format: "% 2d", meter.fps)).monospacedDigit()
-      Text(meter.desc)
-        .gridColumnAlignment(.leading)
+  @ViewBuilder
+  private var DetailView: some View {
+    ForEach(viewModel.api.meters.sorted(by: { $0.id < $1.id })) { meter in
+      MeterRow(meter: meter, sliceId: sliceId, handle: handle)
     }
   }
 }
+
+private struct MeterRow: View {
+  let meter: Meter
+  let sliceId: UInt32?
+  let handle: UInt32
+  
+  @State private var throttledValue: CGFloat = 0.0
+  
+  var body: some View {
+    if showMeter(sliceId, handle, meter.source, meter.group) {
+      HStack(spacing: 0) {
+        
+        Color.clear
+          .frame(width: 110, alignment: .leading)
+        
+        Text("\(meter.id)")
+          .accessibilityLabel("ID: \(meter.id)")
+          .frame(width: 40, alignment: .trailing)
+        
+        Text(meter.group)
+          .accessibilityLabel("Group: \(meter.group)")
+          .frame(width: 100, alignment: .trailing)
+          .monospacedDigit()
+        
+        Text(meter.name)
+          .accessibilityLabel("Name: \(meter.name)")
+          .frame(width: 100, alignment: .trailing)
+        
+        Group {
+          Text(String(format: "%-4.2f", throttledValue))
+            .help("        range: \(String(format: "%-4.2f", meter.low)) to \(String(format: "%-4.2f", meter.high))")
+            .foregroundStyle(throttledValue > CGFloat(meter.high) ? .red : .green)
+            .onReceive(meter.$value.throttle(for: 1, scheduler: RunLoop.main, latest: true)) { throttledValue = CGFloat($0) }
+            .monospacedDigit()
+            .accessibilityLabel("Value: \(throttledValue)")
+          
+          Text(meter.units)
+            .accessibilityLabel("Units: \(meter.units)")
+          Text(String(format: "% 2d", meter.fps))
+            .monospacedDigit()
+            .accessibilityLabel("Frames per second: \(meter.fps)")
+        }
+        .frame(width: 80, alignment: .trailing)
+        
+        Text("  " + meter.desc)
+          .lineLimit(1)
+          .truncationMode(.middle)
+          .frame(alignment: .trailing)
+          .foregroundStyle(.secondary)
+          .help(meter.desc)
+          .accessibilityLabel("Description: \(meter.desc)")
+      }
+    }
+  }
+}
+  
+private func showMeter(_ sliceId: UInt32?, _ handle: UInt32, _ source: String, _ group: String) -> Bool {
+  if sliceId == nil { return false }
+  //    if sliceClientHandle != handle { return false }
+  if source != "slc" { return false }
+  if UInt32(group) != sliceId { return false }
+  return true
+}
+
 
 // MARK: - Preview
 
@@ -110,4 +136,4 @@ private struct DetailView: View {
 //
 //    .frame(width: 1000)
 //}
-
+  
