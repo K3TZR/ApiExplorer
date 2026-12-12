@@ -150,6 +150,9 @@ private struct DetailView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .textSelection(.enabled)
       .font(.system(size: CGFloat(fontSize), weight: .regular, design: .monospaced))
+#if os(macOS)
+      .background(AlwaysVisibleScroller())
+#endif
     }
   }
 }

@@ -49,6 +49,7 @@ public class ViewModel {
   private var _smartlinkIdToken: String?
   private var pendingAlerts: [AlertInfo] = []
   private var showPickerAfterAlerts = false
+  private var daxPlaybackRequestId: UUID?
   
   private let kDomain             = "https://frtest.auth0.com/"
   private let kClientId           = "4Y9fEIIsVYyQo5u6jr7yBWc4lV5ugC2m"
@@ -84,9 +85,63 @@ public class ViewModel {
   }
   
   public func daxSelectionChanged(_ oldValue: DaxChoice, _ newValue: DaxChoice) {
-//    alertInfo = AlertInfo("Dax Selection", "Not Implemented (yet)")
-//    activeSheet = .simpleAlert
     settings.daxSelection = newValue
+    updateDaxPlayback(newValue)
+  }
+
+  private func updateDaxPlayback(_ selection: DaxChoice) {
+    let requestId = UUID()
+    daxPlaybackRequestId = requestId
+    guard isConnected, let streamModel = api.streamModel else { return }
+
+    if let playback = streamModel.daxRxPlayback {
+      streamModel.daxRxPlayback = nil
+      api.streamRemove(playback.streamId)
+      Task { await playback.output.stop() }
+    }
+
+    let channel: Int? = switch selection {
+    case .rx0: 1
+    case .rx1: 2
+    case .rx2: 3
+    case .rx3: 4
+    default: nil
+    }
+    guard let channel else { return }
+
+    api.streamRequest(.daxRxAudioStream, daxChannel: channel) { [weak self, weak streamModel] _, reply in
+      guard let self, let streamModel, api.streamModel === streamModel else { return }
+      // The callback receives the full R<sequence>|<status>|<payload> reply.
+      let fields = reply.split(separator: "|", omittingEmptySubsequences: false)
+      guard fields.count >= 2, fields[1] == "0" else { return }
+      guard fields.count >= 3, let streamId = String(fields[2]).trimmed.streamId else {
+        appLog(.error, "Invalid stream ID for DAX channel \(channel): \(reply)")
+        return
+      }
+      guard daxPlaybackRequestId == requestId else {
+        api.streamRemove(streamId)
+        return
+      }
+
+      let output = RxAudioOutput()
+      streamModel.daxRxPlayback = (streamId, output)
+      Task {
+        do {
+          try await output.start()
+          if daxPlaybackRequestId != requestId || api.streamModel !== streamModel {
+            await output.stop()
+          }
+        } catch {
+          if streamModel.daxRxPlayback?.output === output {
+            streamModel.daxRxPlayback = nil
+            if api.streamModel === streamModel {
+              api.streamRemove(streamId)
+            }
+            appLog(.error, "Unable to start DAX audio: \(error.localizedDescription)")
+          }
+        }
+      }
+    }
   }
   
   public func directButtonChanged(_ newValue: Bool) {
@@ -526,6 +581,7 @@ public class ViewModel {
     isConnected = await connectTask.result.get()
     if isConnected {
       appLog(.info, "Connection SUCCEEDED, ID <\(selection.radioId)>")
+      updateDaxPlayback(settings.daxSelection)
       
       // start mac audio if enabled
       if settings.remoteRxAudioEnabled {
@@ -559,6 +615,7 @@ public class ViewModel {
   }
   
   private func connectionStop() async {
+    updateDaxPlayback(.none)
     api.activeSelection = nil
     messages.stop(settings.clearOnStop)
     await api.disconnect()

@@ -86,32 +86,6 @@ struct GuiClientSubView: View {
   }
 }
 
-#if os(macOS)
-private struct AlwaysVisibleScroller: NSViewRepresentable {
-  func makeNSView(context: Context) -> ScrollerConfigurationView {
-    ScrollerConfigurationView()
-  }
-  
-  func updateNSView(_ view: ScrollerConfigurationView, context: Context) {
-    view.configureScroller()
-  }
-  
-  final class ScrollerConfigurationView: NSView {
-    override func viewDidMoveToWindow() {
-      super.viewDidMoveToWindow()
-      configureScroller()
-    }
-    
-    func configureScroller() {
-      guard let scrollView = enclosingScrollView else { return }
-      scrollView.scrollerStyle = .legacy
-      scrollView.autohidesScrollers = false
-      scrollView.hasVerticalScroller = true
-    }
-  }
-}
-#endif
-
 // MARK: - Preview
 
 #Preview {

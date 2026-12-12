@@ -31,30 +31,27 @@ struct MessagesView: View {
     VStack(alignment: .leading, spacing: 10) {
       FilterView()
       
-      if viewModel.messages.filteredMessages.count == 0 {
-        Spacer()
-        
-      } else {
-        ScrollView([.vertical]) {
-          LazyVStack(alignment: .leading) {
-            ForEach(viewModel.messages.filteredMessages.reversed(), id: \.id) { tcpMessage in
-              HStack(alignment: .top) {
-                if showTimes { Text(tcpMessage.interval, format: .number.precision(.fractionLength(6))) }
-                Text(textLine(tcpMessage.text + "\(newLineBetweenMessages ? "\n" : "")"))
-              }
-              .textSelection(.enabled)
-              .font(.system(size: CGFloat(fontSize), weight: .regular, design: .monospaced))
+      ScrollView([.vertical]) {
+        LazyVStack(alignment: .leading) {
+          ForEach(viewModel.messages.filteredMessages.reversed(), id: \.id) { tcpMessage in
+            HStack(alignment: .top) {
+              if showTimes { Text(tcpMessage.interval, format: .number.precision(.fractionLength(6))) }
+              Text(textLine(tcpMessage.text + "\(newLineBetweenMessages ? "\n" : "")"))
             }
+            .textSelection(.enabled)
+            .font(.system(size: CGFloat(fontSize), weight: .regular, design: .monospaced))
           }
         }
-        .scrollPosition(id: $id)
-        
-        .onChange(of: gotoBottom) {
-          if $1 {
-            self.id = viewModel.messages.filteredMessages.first?.id
-          } else {
-            self.id = viewModel.messages.filteredMessages.last?.id
-          }
+#if os(macOS)
+        .background(AlwaysVisibleScroller())
+#endif
+      }
+      .scrollPosition(id: $id)
+      .onChange(of: gotoBottom) {
+        if $1 {
+          self.id = viewModel.messages.filteredMessages.first?.id
+        } else {
+          self.id = viewModel.messages.filteredMessages.last?.id
         }
       }
     }
@@ -161,6 +158,7 @@ public struct MessagesFilterPopover: View {
           } else {
             messageFilter = item
           }
+          dismiss()
         }
       }      
     }
@@ -182,10 +180,12 @@ public struct IssuesPopover: View {
         }
       }
 #if os(macOS)
-      Divider()
-      HStack {
-        Spacer()
-        Button("Save") { saveIssues() }
+      if !issues.isEmpty {
+        Divider()
+        HStack {
+          Spacer()
+          Button("Save") { saveIssues() }
+        }
       }
 #endif
     }

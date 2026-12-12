@@ -31,7 +31,7 @@ struct SliceMeterSubView: View {
   @ViewBuilder
   private var HeadingView: some View {
     HStack(spacing: 0) {
-      Text("METERS")
+      Text("METERS ")
         .frame(width: 110, alignment: .trailing)
       
       Text("ID")

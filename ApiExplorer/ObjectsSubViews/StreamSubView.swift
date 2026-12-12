@@ -34,7 +34,7 @@ public struct StreamSubView: View {
       Text("STREAM")
         .frame(width: labelWidth, alignment: .leading)
  
-      Text("ID")
+      Text("Type")
         .frame(width: 140, alignment: .leading)
 
       Group {
@@ -53,40 +53,46 @@ public struct StreamSubView: View {
 }
 
 private struct DetailView: View {
-  @ObservedObject var streamModel: StreamModel
+  let streamModel: StreamModel
   let labelWidth: CGFloat
   
-  @State var throttledStats: [StreamStatus] = [
-    StreamStatus(.daxAudio),            // = 0
-    StreamStatus(.daxAudioReducedBw),   // = 1
-    StreamStatus(.daxIq24),             // = 2
-    StreamStatus(.daxIq48),             // = 3
-    StreamStatus(.daxIq96),             // = 4
-    StreamStatus(.daxIq192),            // = 5
-    StreamStatus(.meter),               // = 6
-    StreamStatus(.opus),                // = 7
-    StreamStatus(.panadapter),          // = 8
-    StreamStatus(.waterfall),           // = 9
-  ]
+  @State private var throttledStats: [StreamStatus] = []
+
+  private var displayedStats: [StreamStatus] {
+    let primaryTypes: [VitaType] = [.panadapter, .waterfall, .meter]
+    let primaryStats = primaryTypes.compactMap { type in
+      throttledStats.first { $0.type == type }
+    }
+    return primaryStats + throttledStats.filter { !primaryTypes.contains($0.type) }
+  }
   
+  private func streamTypeLabel(_ type: VitaType) -> Text {
+    switch type {
+    case .panadapter: Text("Panadapter")
+    case .waterfall: Text("Waterfall")
+    case .meter: Text("Meters")
+    default: Text(type.rawValue)
+    }
+  }
+
   func errorPerCent(_ packets: Int, _ errors: Int) -> Float {
     if packets == 0 { return 0 }
     return Float(errors) / Float(packets)
   }
   
   var body: some View {
-    ForEach(throttledStats, id: \.type) { status in
+    ForEach(displayedStats, id: \.type) { status in
       HStack(spacing: 0) {
         Color.clear
           .frame(width: labelWidth, alignment: .leading)
         
-          Text(status.type.rawValue)
+        streamTypeLabel(status.type)
           .frame(width: 140, alignment: .leading)
 
         Group {
           Text(status.packets.formatted(.number))
           Text(status.errors.formatted(.number))
-          Text(errorPerCent(status.errors, status.packets).formatted(.percent.precision(.fractionLength(4))))
+          Text(errorPerCent(status.packets, status.errors).formatted(.percent.precision(.fractionLength(4))))
         }
         .frame(width: 120, alignment: .trailing)
       }
