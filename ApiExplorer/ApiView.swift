@@ -140,47 +140,53 @@ extension View {
           }
       }
 
-      ToolbarItemGroup(placement: .destructiveAction) {
-        if isMultiflex {
-          Text("MultiFlex")
-            .foregroundStyle(.blue)
-            .padding(10)
-            .overlay(
-              RoundedRectangle(cornerRadius: 4)
-                .stroke(.blue, lineWidth: 2)
-            )
-        }
+      ToolbarItem(placement: .destructiveAction) {
+        HStack(spacing: 8) {
+          if isMultiflex {
+            Text("MultiFlex")
+              .foregroundStyle(.blue)
+              .padding(10)
+              .overlay(
+                RoundedRectangle(cornerRadius: 4)
+                  .stroke(.blue, lineWidth: 2)
+              )
+          }
 
-        Button("Pings") {
-          if viewModel.api.activeSelection == nil {
-            viewModel.alertInfo = AlertInfo("No Connection", "Please connect to a radio")
-            viewModel.activeSheet = .simpleAlert
-          } else {
-            viewModel.api.pingIntervalIndex = 0
-            viewModel.api.pingIntervals = Array(repeating: 0, count: 60)
-            viewModel.activeSheet = .pings
+          Button("Pings") {
+            if viewModel.api.activeSelection == nil {
+              viewModel.alertInfo = AlertInfo("No Connection", "Please connect to a radio")
+              viewModel.activeSheet = .simpleAlert
+            } else {
+              viewModel.api.pingIntervalIndex = 0
+              viewModel.api.pingIntervals = Array(repeating: 0, count: 60)
+              viewModel.activeSheet = .pings
+            }
+          }
+
+          Button("Discovery") {
+            viewModel.activeSheet = .discovery
+          }
+
+          Button("Gui Clients") {
+            viewModel.activeSheet = .guiClients
+          }
+
+          Button {
+            if viewModel.api.activeSelection == nil {
+              viewModel.activeSheet = .settings
+            } else {
+              viewModel.alertInfo = AlertInfo("Not Available", "Use only when not connected")
+              viewModel.activeSheet = .simpleAlert
+            }
+          } label: {
+            Label("", systemImage: "gearshape")
           }
         }
-
-        Button("Discovery") {
-          viewModel.activeSheet = .discovery
-        }
-
-        Button("Gui Clients") {
-          viewModel.activeSheet = .guiClients
-        }
-
-        Button {
-          if viewModel.api.activeSelection == nil {
-            viewModel.activeSheet = .settings
-          } else {
-            viewModel.alertInfo = AlertInfo("Not Available", "Use only when not connected")
-            viewModel.activeSheet = .simpleAlert
-          }
-        } label: {
-          Label("Settings", systemImage: "gearshape")
-        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.roundedRectangle)
+        .labelStyle(.titleAndIcon)
       }
+      .sharedBackgroundVisibility(.hidden)
     }
   }
 }

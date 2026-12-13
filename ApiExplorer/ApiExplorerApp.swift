@@ -18,7 +18,7 @@ struct ApiExplorerApp: App {
   @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 #endif
   
-  let testedVersion: String = "4.0.1"
+  let testedVersion: String = "4.3.19"
   @AppStorage(SettingsKey.fontSize.rawValue) private var fontSize = Preferences.fontSize
   @State var viewModel = ViewModel(PreferencesStore())
   

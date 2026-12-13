@@ -25,36 +25,36 @@ struct GuiClientSubView: View {
   private var HeadingView: some View {
     if let radio {
       ForEach(radio.guiClients, id: \.id) { guiClient in
-        HStack(spacing: 0) {
-          Text(guiClient.station)
-            .bold()
+        VStack(alignment: .leading, spacing: 0) {
+          HStack(spacing: 0) {
+            Text(guiClient.station)
+              .bold()
+              .frame(width: 200, alignment: .leading)
+              .foregroundStyle(.green)
+              .truncationMode(.tail)
+              .lineLimit(1)   // This is critical
+              .clipped()
+              .help(guiClient.station)
+            
+            Group {
+              LabeledView(label: "Handle", value: guiClient.handle)
+              LabeledView(label: "Program", value: guiClient.program)
+            }
             .frame(width: 200, alignment: .leading)
-            .foregroundStyle(.green)
-            .truncationMode(.tail)
-            .lineLimit(1)   // This is critical
-            .clipped()
-            .help(guiClient.station)
-          
-          Group {
-            LabeledView(label: "Handle", value: guiClient.handle)
-            LabeledView(label: "Program", value: guiClient.program)
+            .foregroundColor(.secondary)
+            
+            ToggleView(label: "LocalPtt", isOn: guiClient.pttEnabled)
+              .frame(width: 80, alignment: .leading)
+              .foregroundColor(.secondary)
+            
+            LabeledView(label: "ClientId", value: guiClient.clientId == nil ? "Unknown" : guiClient.clientId!.uuidString)
+              .frame(alignment: .leading)
+              .foregroundColor(.secondary)
           }
-          .frame(width: 200, alignment: .leading)
-          .foregroundColor(.secondary)
-          
-          ToggleView(label: "LocalPtt", isOn: guiClient.pttEnabled)
-            .frame(width: 80, alignment: .leading)
-            .foregroundColor(.secondary)
-          
-          LabeledView(label: "ClientId", value: guiClient.clientId == nil ? "Unknown" : guiClient.clientId!.uuidString)
-            .frame(alignment: .leading)
-            .foregroundColor(.secondary)
-        }
-        if radio.guiClients.last != guiClient {
           Divider()
-            .frame(height: 2)
-            .background(Color.gray)
-        }
+            .background(.green)
+         }
+
         if viewMode != .messages {
           DetailView(handle: guiClient.handle.handle!)
         }

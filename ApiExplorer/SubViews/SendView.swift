@@ -37,6 +37,9 @@ public struct SendView: View {
       
       HStack {
         ClearableTextField(placeholder: "Command to send", text: $commandToSend)
+#if os(macOS)
+          .autocorrectionDisabled(true)
+#endif
         Spacer()
         //        Button("Clear on Send") {viewModel.settings.clearOnSend.toggle()}
         Toggle("Clear on Send", isOn: $clearOnSend)

@@ -25,6 +25,7 @@ public struct TopButtonsView: View {
   
 //  @State private var daxChanged = false
   @State private var directChanged = false
+  @State private var showRxStreams = false
 
   private var startButtonDisabled: Bool {
     return !(directEnabled || localEnabled || smartlinkEnabled)
@@ -69,31 +70,30 @@ public struct TopButtonsView: View {
       
       Spacer()
       
-      Picker("", selection: $daxSelection) {
-        ForEach(DaxChoice.allCases, id: \.self) {
-          Text($0.rawValue.capitalized).tag($0)
-        }
-      }
-      .frame(width: 180)
-      .labelsHidden()
-//      .disabled(isGui == false)
-      .onChange(of: daxSelection) {
-        viewModel.daxSelectionChanged($0, $1)
-      }
-      
-      Spacer()
-      
       HStack(spacing: 10) {
+        Button("Dax RX Streams") {
+          showRxStreams.toggle()
+        }
+        .buttonStyle(.bordered)
+        .popover(isPresented: $showRxStreams, arrowEdge: .bottom) {
+          RxStreamsView(selection: $daxSelection, api: viewModel.api)
+            .frame(width: 362)
+            .padding(8)
+        }
+        .onChange(of: daxSelection) {
+          viewModel.daxSelectionChanged($0, $1)
+        }
+
         Toggle("Rx Audio", isOn: $remoteRxAudioEnabled)
           .disabled(isGui == false)
-          .toggleStyle(CustomToggleStyle())
+          .toggleStyle(.button)
           .onChange(of: remoteRxAudioEnabled) { oldValue, newValue in
             viewModel.remoteRxAudioEnabledButtonChanged(newValue)
           }
         
         Toggle( "Tx Audio", isOn: $remoteTxAudioEnabled)
           .disabled(isGui == false)
-          .toggleStyle(CustomToggleStyle())
+          .toggleStyle(.button)
           .popover(isPresented: $remoteTxAudioEnabled) {
             NotImplementedView()
           }
