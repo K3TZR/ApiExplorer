@@ -28,6 +28,7 @@ struct InterlockSubView: View {
   private var Line1View: some View {
     HStack(spacing: 0) {
       Text("INTLCK")
+        .objectProperties(viewModel.api.interlock)
         .frame(width: 80, alignment: .leading)
         .foregroundStyle(.yellow)
       

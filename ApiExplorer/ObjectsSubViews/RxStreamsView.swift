@@ -4,6 +4,7 @@ import ApiPackage
 struct RxStreamsView: View {
     @Binding var selection: DaxChoice
     let api: ApiModel?
+    let failedChannel: Int?
 
     private let streams = [
         Stream(id: 1, choice: .rx0),
@@ -36,7 +37,8 @@ struct RxStreamsView: View {
                         }
                     ),
                     canSetGain: radioStream != nil && slice != nil,
-                    isSelected: selection == stream.choice
+                    isSelected: selection == stream.choice,
+                    requestFailed: failedChannel == stream.id
                 ) {
                     selection = selection == stream.choice ? .none : stream.choice
                 }
@@ -88,9 +90,21 @@ struct RxStreamsView: View {
         @Binding var gain: Double
         let canSetGain: Bool
         let isSelected: Bool
+        let requestFailed: Bool
         let select: () -> Void
 
+        private var missingSlice: Bool {
+            radioStream != nil && slice == nil
+        }
+
+        private var buttonColor: Color {
+            if requestFailed { return .red }
+            if missingSlice { return .yellow }
+            return radioStream != nil && isSelected ? Color(red: 0.04, green: 0.35, blue: 0.66) : Color(white: 0.25)
+        }
+
         private var status: LocalizedStringKey {
+            if requestFailed { return "Error" }
             guard radioStream != nil else { return "Off" }
             return slice == nil ? "Created" : "Streaming"
         }
@@ -103,9 +117,10 @@ struct RxStreamsView: View {
                 Button(action: select) {
                     Text(number, format: .number)
                         .font(.headline.monospacedDigit())
+                        .foregroundStyle(requestFailed || missingSlice ? Color.black : .white)
                         .frame(width: 26, height: 28)
                         .background(
-                            isSelected ? Color(red: 0.04, green: 0.35, blue: 0.66) : Color(white: 0.25),
+                            buttonColor,
                             in: RoundedRectangle(cornerRadius: 4)
                         )
                 }
@@ -202,7 +217,7 @@ struct RxStreamsView: View {
 
 #Preview("RX Streams") {
     @Previewable @State var selection = DaxChoice.rx0
-    RxStreamsView(selection: $selection, api: nil)
+    RxStreamsView(selection: $selection, api: nil, failedChannel: nil)
         .frame(width: 362)
         .padding()
 }

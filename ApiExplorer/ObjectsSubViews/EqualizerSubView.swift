@@ -28,6 +28,7 @@ struct EqualizerSubView: View {
     HStack(spacing: 0) {
       Group {
         Text("EQ")
+          .objectProperties(viewModel.api.equalizers)
         Text("ID")
       }
       .frame(width: labelWidth, alignment: .leading)
@@ -55,6 +56,7 @@ struct EqualizerSubView: View {
         Group {
           Color.clear
           Text(eq.id)
+            .objectProperties(eq)
         }
         .frame(width: labelWidth, alignment: .leading)
         

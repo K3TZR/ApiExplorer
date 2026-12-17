@@ -44,6 +44,7 @@ struct BandSettingSubView: View {
     HStack(spacing:0) {
       Group {
         Text("BAND SET")
+          .objectProperties(viewModel.api.bandSettings)
         Text("Band")
       }
       .frame(width: labelWidth, alignment: .leading)
@@ -72,6 +73,7 @@ struct BandSettingSubView: View {
         Group {
           Color.clear
           Text(bandSetting.name)
+            .objectProperties(bandSetting)
         }
         .frame(width: labelWidth, alignment: .trailing)
         

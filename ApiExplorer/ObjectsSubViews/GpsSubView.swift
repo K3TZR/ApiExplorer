@@ -44,6 +44,7 @@ struct GpsSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("GPS")
+        .objectProperties(viewModel.api.gps)
         .frame(width: labelWidth, alignment: .leading)
       
       Group {

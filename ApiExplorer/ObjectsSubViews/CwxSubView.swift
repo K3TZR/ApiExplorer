@@ -22,6 +22,7 @@ struct CwxSubView: View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 0) {
         Text("CWX")
+          .objectProperties(cwx)
           .frame(width: labelWidth, alignment: .leading)
           .foregroundStyle(.yellow)
         

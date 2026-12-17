@@ -76,7 +76,11 @@ public struct TopButtonsView: View {
         }
         .buttonStyle(.bordered)
         .popover(isPresented: $showRxStreams, arrowEdge: .bottom) {
-          RxStreamsView(selection: $daxSelection, api: viewModel.api)
+          RxStreamsView(
+            selection: $daxSelection,
+            api: viewModel.api,
+            failedChannel: viewModel.failedDaxChannel
+          )
             .frame(width: 362)
             .padding(8)
         }

@@ -28,13 +28,13 @@ struct GuiClientSubView: View {
         VStack(alignment: .leading, spacing: 0) {
           HStack(spacing: 0) {
             Text(guiClient.station)
+              .objectProperties(guiClient)
               .bold()
               .frame(width: 200, alignment: .leading)
               .foregroundStyle(.green)
               .truncationMode(.tail)
               .lineLimit(1)   // This is critical
               .clipped()
-              .help(guiClient.station)
             
             Group {
               LabeledView(label: "Handle", value: guiClient.handle)

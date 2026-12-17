@@ -51,6 +51,7 @@ struct ProfileSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("Profiles")
+        .objectProperties(viewModel.api.profiles)
         .frame(width: labelWidth, alignment: .leading)
         .accessibilityLabel("Profiles")
       
@@ -77,6 +78,7 @@ struct ProfileSubView: View {
         
         Group {
           Text(name(profile.id).uppercased())
+            .objectProperties(profile)
             .accessibilityLabel("ID: \(name(profile.id).uppercased())")
           Text(profile.current.isEmpty ? "-none-" : profile.current)
             .foregroundStyle(profile.current.isEmpty ? .red : .secondary)

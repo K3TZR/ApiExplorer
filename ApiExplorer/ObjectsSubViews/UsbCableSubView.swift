@@ -50,6 +50,7 @@ struct UsbCableSubView: View {
   private var NoUsbCableView: some View {
     HStack(spacing: 0) {
       Text("UsbCables")
+        .objectProperties(viewModel.api.usbCables)
         .frame(width: labelWidth, alignment: .leading)
         .foregroundStyle(.yellow)
       

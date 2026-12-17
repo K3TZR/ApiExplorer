@@ -27,6 +27,7 @@ struct WanSubView: View {
   private var Line1View: some View {
     HStack(spacing: 0) {
       Text("WAN")
+        .objectProperties(viewModel.api.wan)
         .frame(width: labelWidth, alignment: .leading)
         .foregroundStyle(.yellow)
       Group {

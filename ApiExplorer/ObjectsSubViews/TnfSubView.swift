@@ -48,6 +48,7 @@ struct TnfSubView: View {
     HStack(spacing: 0) {
       Group {
         Text("TNFs")
+          .objectProperties(viewModel.api.tnfs)
         Text("ID")
       }
       .frame(width: labelWidth, alignment: .leading)
@@ -70,6 +71,7 @@ struct TnfSubView: View {
         Group {
           Color.clear
           Text(tnf.id.formatted(.number))
+            .objectProperties(tnf)
         }
         .frame(width: labelWidth, alignment: .trailing)
         

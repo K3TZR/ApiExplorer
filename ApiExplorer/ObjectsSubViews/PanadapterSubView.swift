@@ -82,12 +82,13 @@ struct PanadapterSubView: View {
 }
 
 private struct PanadapterDetailView: View {
-  var panadapter: Panadapter
+  let panadapter: Panadapter
   
   var body: some View {
     
     HStack(spacing: 0) {
-      Text("PANADAPTER ")
+      Text("PANADAPTER")
+        .objectProperties(panadapter)
         .frame(width: 110, alignment: .leading)
         .foregroundStyle(.yellow)
       Group {
@@ -109,6 +110,7 @@ private struct WaterfallDetailView: View {
     
     HStack(spacing: 0) {
       Text("WATERFALL ")
+        .objectProperties(waterfall)
         .frame(width: 110, alignment: .trailing)
         .foregroundStyle(.yellow)
       
@@ -133,6 +135,7 @@ private struct SliceDetailView: View {
     
     HStack(spacing: 0) {
       Text("SLICE ")
+        .objectProperties(slice)
         .frame(width: 110, alignment: .trailing)
         .foregroundStyle(.yellow)
       

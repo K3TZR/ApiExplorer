@@ -45,6 +45,7 @@ struct AtuSubView: View {
 
     HStack(spacing: 0) {
       Text("ATU")
+        .objectProperties(viewModel.api.atu)
         .frame(width: labelWidth, alignment: .leading)
         .foregroundStyle(.yellow)
       

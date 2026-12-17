@@ -32,6 +32,7 @@ struct SliceMeterSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("METERS ")
+        .objectProperties(viewModel.api.meters.filter { showMeter(sliceId, handle, $0.source, $0.group) })
         .frame(width: 110, alignment: .trailing)
       
       Text("ID")
@@ -79,6 +80,7 @@ private struct MeterRow: View {
           .frame(width: 110, alignment: .leading)
         
         Text("\(meter.id)")
+          .objectProperties(meter)
           .accessibilityLabel("ID: \(meter.id)")
           .frame(width: 40, alignment: .trailing)
         
@@ -88,6 +90,7 @@ private struct MeterRow: View {
           .monospacedDigit()
         
         Text(meter.name)
+          .objectProperties(meter)
           .accessibilityLabel("Name: \(meter.name)")
           .frame(width: 100, alignment: .trailing)
         

@@ -45,6 +45,7 @@ struct MemorySubView: View {
     HStack(spacing: 0) {
       Group {
         Text("MEMORIES")
+          .objectProperties(viewModel.api.memories)
         Text("ID")
       }
       .frame(width: labelWidth, alignment: .leading)
@@ -91,16 +92,17 @@ struct MemorySubView: View {
         Group {
           Color.clear
           Text("\(memory.id)")
+            .objectProperties(memory)
         }
         .frame(width: 80, alignment: .leading)
         .monospacedDigit()
         
         Group {
           Text(memory.name)
+            .objectProperties(memory)
             .truncationMode(.tail)
             .lineLimit(1)   // This is critical
             .clipped()
-            .help(memory.name)
         }
         .frame(width: 160, alignment: .leading)
         

@@ -45,6 +45,7 @@ struct XvtrSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("XVTR")
+        .objectProperties(viewModel.api.xvtrs)
         .frame(width: 80, alignment: .leading)
       
       Text("Name")
@@ -71,6 +72,7 @@ struct XvtrSubView: View {
         //              .gridCellUnsizedAxes([.horizontal, .vertical])
         
         Text(xvtr.name)
+          .objectProperties(xvtr)
           .frame(width: 80, alignment: .leading)
         
         Group {

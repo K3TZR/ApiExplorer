@@ -44,13 +44,13 @@ struct RadioSubView: View {
     if let radio {
       HStack(spacing: 0) {
         Text(radio.packet.nickname)
+          .objectProperties(radio)
           .frame(width: labelWidth, alignment: .leading)
           .bold()
           .foregroundStyle(radio.packet.source == .local ? .green : .red)
           .truncationMode(.tail)
           .lineLimit(1)   // This is critical
           .clipped()
-          .help(radio.packet.nickname)
           .accessibilityLabel("Nickname: \(radio.packet.nickname)")
         
         Group {

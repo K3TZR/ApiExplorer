@@ -29,6 +29,7 @@ struct MeterSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("METERS")
+        .objectProperties(viewModel.api.meters)
         .frame(width: labelWidth, alignment: .leading)
         .accessibilityLabel("Meters column")
       
@@ -76,6 +77,7 @@ private struct MeterRow: View {
           .frame(width: 80, alignment: .leading)
         
         Text("\(meter.id)")
+          .objectProperties(meter)
           .accessibilityLabel("ID: \(meter.id)")
           .frame(width: 40, alignment: .trailing)
         
@@ -89,6 +91,7 @@ private struct MeterRow: View {
           .frame(width: 80, alignment: .trailing)
         
         Text(meter.name)
+          .objectProperties(meter)
           .accessibilityLabel("Name: \(meter.name)")
           .frame(width: 100, alignment: .trailing)
         

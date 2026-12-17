@@ -49,6 +49,7 @@ public class ViewModel {
   private var _smartlinkIdToken: String?
   private var pendingAlerts: [AlertInfo] = []
   private var showPickerAfterAlerts = false
+  private(set) var failedDaxChannel: Int?
   private var daxPlaybackRequestId: UUID?
   
   private let kDomain             = "https://frtest.auth0.com/"
@@ -92,6 +93,7 @@ public class ViewModel {
   private func updateDaxPlayback(_ selection: DaxChoice) {
     let requestId = UUID()
     daxPlaybackRequestId = requestId
+    failedDaxChannel = nil
     guard isConnected, let streamModel = api.streamModel else { return }
 
     if let playback = streamModel.daxRxPlayback {
@@ -113,8 +115,12 @@ public class ViewModel {
       guard let self, let streamModel, api.streamModel === streamModel else { return }
       // The callback receives the full R<sequence>|<status>|<payload> reply.
       let fields = reply.split(separator: "|", omittingEmptySubsequences: false)
-      guard fields.count >= 2, fields[1] == "0" else { return }
+      guard fields.count >= 2, fields[1] == "0" else {
+        if daxPlaybackRequestId == requestId { failedDaxChannel = channel }
+        return
+      }
       guard fields.count >= 3, let streamId = String(fields[2]).trimmed.streamId else {
+        if daxPlaybackRequestId == requestId { failedDaxChannel = channel }
         appLog(.error, "Invalid stream ID for DAX channel \(channel): \(reply)")
         return
       }
@@ -620,6 +626,8 @@ public class ViewModel {
     messages.stop(settings.clearOnStop)
     await api.disconnect()
     isConnected = false
+    daxPlaybackRequestId = nil
+    failedDaxChannel = nil
   }
 }
 

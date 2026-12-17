@@ -46,6 +46,7 @@ struct AmplifierSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("AMPLIFIER")
+        .objectProperties(viewModel.api.amplifiers)
         .frame(width: labelWidth, alignment: .leading)
         .accessibilityLabel("Amplifier column")
       Text("ID")
@@ -68,9 +69,11 @@ struct AmplifierSubView: View {
         Color.clear
           .frame(width: labelWidth)
         Text(amplifier.id.hex)
+          .objectProperties(amplifier)
           .monospaced()
           .accessibilityLabel("ID: \(amplifier.id.hex)")
         Text(amplifier.model)
+          .objectProperties(amplifier)
           .accessibilityLabel("Model: \(amplifier.model)")
         Text(amplifier.ip)
           .accessibilityLabel("Address: \(amplifier.ip)")

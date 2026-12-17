@@ -30,6 +30,7 @@ struct TransmitSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("Transmit")
+        .objectProperties(viewModel.api.transmit)
         .frame(width: labelWidth, alignment: .leading)
         .foregroundStyle(.yellow)
       Text("Mode")

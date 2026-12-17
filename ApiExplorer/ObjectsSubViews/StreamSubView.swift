@@ -21,35 +21,14 @@ public struct StreamSubView: View {
     
     VStack(alignment: .leading) {
       VStack(alignment: .leading, spacing: 0) {
-        HeadingView
-        DetailView(streamModel: viewModel.api.streamModel!, labelWidth: labelWidth)
+        if let streamModel = viewModel.api.streamModel {
+          DetailView(streamModel: streamModel, labelWidth: labelWidth)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
   
-  @ViewBuilder
-  private var HeadingView: some View {
-    HStack(spacing: 0) {
-      Text("STREAM")
-        .frame(width: labelWidth, alignment: .leading)
- 
-      Text("Type")
-        .frame(width: 140, alignment: .leading)
-
-      Group {
-        Text("Packets")
-        Text("Errors")
-        Text("Error %")
-      }
-      .frame(width: 120, alignment: .trailing)
-    }
-    .foregroundStyle(.yellow)
-  }
-  
-  //  @ViewBuilder
-  //  private var DetailView: some View {
-  //  }
 }
 
 private struct DetailView: View {
@@ -80,13 +59,35 @@ private struct DetailView: View {
     return Float(errors) / Float(packets)
   }
   
+  @ViewBuilder
+  private var HeadingView: some View {
+    HStack(spacing: 0) {
+      Text("STREAM")
+        .objectProperties(displayedStats)
+        .frame(width: labelWidth, alignment: .leading)
+
+      Text("Type")
+        .frame(width: 140, alignment: .leading)
+
+      Group {
+        Text("Packets")
+        Text("Errors")
+        Text("Error %")
+      }
+      .frame(width: 120, alignment: .trailing)
+    }
+    .foregroundStyle(.yellow)
+  }
+
   var body: some View {
+    HeadingView
     ForEach(displayedStats, id: \.type) { status in
       HStack(spacing: 0) {
         Color.clear
           .frame(width: labelWidth, alignment: .leading)
         
         streamTypeLabel(status.type)
+          .objectProperties(status)
           .frame(width: 140, alignment: .leading)
 
         Group {

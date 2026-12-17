@@ -45,6 +45,7 @@ struct WaveformSubView: View {
   private var HeadingView: some View {
     HStack(spacing: 0) {
       Text("Waveforms")
+        .objectProperties(viewModel.api.waveform)
         .frame(width: 80, alignment: .leading)
       
       Text("List")
