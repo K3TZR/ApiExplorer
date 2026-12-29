@@ -1,6 +1,24 @@
 {
-  "originHash" : "56c94f92e25d68c041cedb13c7af87516bb8e415f2fbc837909081f36919d74e",
+  "originHash" : "6da4da080f73bf8a16ff42403fc537a4a55b006aebc4062247b8583f84bbec59",
   "pins" : [
+    {
+      "identity" : "apipackage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/K3TZR/ApiPackage.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "7fcea46c324bd0cca75ad84158828594ad17f5b4"
+      }
+    },
+    {
+      "identity" : "audiopackage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/K3TZR/AudioPackage.git",
+      "state" : {
+        "revision" : "04397dfb2664fbbc0bc9e1754360f60419952be9",
+        "version" : "1.0.0"
+      }
+    },
     {
       "identity" : "swiftyping",
       "kind" : "remoteSourceControl",

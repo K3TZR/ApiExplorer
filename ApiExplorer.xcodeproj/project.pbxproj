@@ -8,10 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		9F7218A830C1C4C90072FB43 /* UDP-Concurrency-Plan.md in Resources */ = {isa = PBXBuildFile; fileRef = 9F7218A730C1C4C90072FB43 /* UDP-Concurrency-Plan.md */; };
-		9F9C65762D6B89F900E7F025 /* ApiPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 9F9C65752D6B89F900E7F025 /* ApiPackage */; };
 		9F9CA5312DE4997A00C88BDF /* SwiftyPing in Frameworks */ = {isa = PBXBuildFile; productRef = 9F9CA5302DE4997A00C88BDF /* SwiftyPing */; };
 		9F9CA5392DE8B1BE00C88BDF /* ApiLaunch.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9F9CA5362DE8B1BE00C88BDF /* ApiLaunch.storyboard */; platformFilter = ios; };
 		9FA7E4D12DA59CC2007DFB88 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 9FA7E4D02DA59CC2007DFB88 /* README.md */; };
+		9FFE51CA30E35BCA00185B35 /* ApiPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 9FFE51C930E35BCA00185B35 /* ApiPackage */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,7 +36,6 @@
 		9F9C64902D68F9D700E7F025 /* ApiExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ApiExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F9C64A12D68F9D800E7F025 /* ApiExplorerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ApiExplorerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F9C64AB2D68F9D800E7F025 /* ApiExplorerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ApiExplorerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		9F9C65782D6CC1E400E7F025 /* ApiPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = ApiPackage; path = ../Packages/ApiPackage; sourceTree = SOURCE_ROOT; };
 		9F9CA5342DE7E2FB00C88BDF /* Info-iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-iOS.plist"; sourceTree = "<group>"; };
 		9F9CA5362DE8B1BE00C88BDF /* ApiLaunch.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ApiLaunch.storyboard; sourceTree = "<group>"; };
 		9F9CA5372DE8B1BE00C88BDF /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-macOS.plist"; sourceTree = "<group>"; };
@@ -66,8 +65,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9FFE51CA30E35BCA00185B35 /* ApiPackage in Frameworks */,
 				9F9CA5312DE4997A00C88BDF /* SwiftyPing in Frameworks */,
-				9F9C65762D6B89F900E7F025 /* ApiPackage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -95,7 +94,6 @@
 				9F9CA5372DE8B1BE00C88BDF /* Info-macOS.plist */,
 				9F9CA5342DE7E2FB00C88BDF /* Info-iOS.plist */,
 				9FA7E4D02DA59CC2007DFB88 /* README.md */,
-				9F9C65782D6CC1E400E7F025 /* ApiPackage */,
 				9F9C64922D68F9D700E7F025 /* ApiExplorer */,
 				9F9C64A42D68F9D800E7F025 /* ApiExplorerTests */,
 				9F9C64AE2D68F9D800E7F025 /* ApiExplorerUITests */,
@@ -134,8 +132,8 @@
 			);
 			name = ApiExplorer;
 			packageProductDependencies = (
-				9F9C65752D6B89F900E7F025 /* ApiPackage */,
 				9F9CA5302DE4997A00C88BDF /* SwiftyPing */,
+				9FFE51C930E35BCA00185B35 /* ApiPackage */,
 			);
 			productName = ApiExplorer;
 			productReference = 9F9C64902D68F9D700E7F025 /* ApiExplorer.app */;
@@ -220,8 +218,8 @@
 			mainGroup = 9F9C64872D68F9D700E7F025;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				9F9C65742D6B89F900E7F025 /* XCRemoteSwiftPackageReference "ApiPackage" */,
 				9F9CA52F2DE4997A00C88BDF /* XCRemoteSwiftPackageReference "SwiftyPing" */,
+				9FFE51C830E35BCA00185B35 /* XCRemoteSwiftPackageReference "ApiPackage" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9F9C64912D68F9D700E7F025 /* Products */;
@@ -620,14 +618,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		9F9C65742D6B89F900E7F025 /* XCRemoteSwiftPackageReference "ApiPackage" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/K3TZR/ApiPackage.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
-		};
 		9F9CA52F2DE4997A00C88BDF /* XCRemoteSwiftPackageReference "SwiftyPing" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/samiyr/SwiftyPing.git";
@@ -636,18 +626,26 @@
 				kind = branch;
 			};
 		};
+		9FFE51C830E35BCA00185B35 /* XCRemoteSwiftPackageReference "ApiPackage" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/K3TZR/ApiPackage.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		9F9C65752D6B89F900E7F025 /* ApiPackage */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9F9C65742D6B89F900E7F025 /* XCRemoteSwiftPackageReference "ApiPackage" */;
-			productName = ApiPackage;
-		};
 		9F9CA5302DE4997A00C88BDF /* SwiftyPing */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9F9CA52F2DE4997A00C88BDF /* XCRemoteSwiftPackageReference "SwiftyPing" */;
 			productName = SwiftyPing;
+		};
+		9FFE51C930E35BCA00185B35 /* ApiPackage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9FFE51C830E35BCA00185B35 /* XCRemoteSwiftPackageReference "ApiPackage" */;
+			productName = ApiPackage;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
