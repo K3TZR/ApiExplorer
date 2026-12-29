@@ -235,7 +235,7 @@ extension Waterfall: InspectableObject {
 
 extension Slice: InspectableObject {
     var inspectorID: String { String(describing: id) }
-    var inspectorTitle: String { "Slice \(id) · \(sliceLetter)" }
+  var inspectorTitle: String { "Slice \(id) · \(String(describing: sliceLetter))" }
 
     var inspectorProperties: [ObjectProperty] {
         [
