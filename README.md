@@ -2,7 +2,7 @@
 
 #### API Explorer for Flex (TM) 6000 / 8000 / 9000 and 520 series radios.
 
-This branch (modern) is a migration of the earlier ApiExplorer code. It uses the main branch of ApiPackage. 
+This version is a migration of the earlier ApiExplorer code. It uses the main branch of ApiPackage. 
 The earlier code has been brought up to Swift 6 and modern approaches to concurrency. In the process a number
 of bugs were fixed as well.
 

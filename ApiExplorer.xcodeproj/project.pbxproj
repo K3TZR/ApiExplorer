@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		9F7218A830C1C4C90072FB43 /* UDP-Concurrency-Plan.md in Resources */ = {isa = PBXBuildFile; fileRef = 9F7218A730C1C4C90072FB43 /* UDP-Concurrency-Plan.md */; };
 		9F9CA5312DE4997A00C88BDF /* SwiftyPing in Frameworks */ = {isa = PBXBuildFile; productRef = 9F9CA5302DE4997A00C88BDF /* SwiftyPing */; };
 		9F9CA5392DE8B1BE00C88BDF /* ApiLaunch.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9F9CA5362DE8B1BE00C88BDF /* ApiLaunch.storyboard */; platformFilter = ios; };
 		9FA7E4D12DA59CC2007DFB88 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 9FA7E4D02DA59CC2007DFB88 /* README.md */; };
@@ -32,7 +31,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		9F7218A730C1C4C90072FB43 /* UDP-Concurrency-Plan.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "UDP-Concurrency-Plan.md"; sourceTree = "<group>"; };
 		9F9C64902D68F9D700E7F025 /* ApiExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ApiExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F9C64A12D68F9D800E7F025 /* ApiExplorerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ApiExplorerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F9C64AB2D68F9D800E7F025 /* ApiExplorerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ApiExplorerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -97,7 +95,6 @@
 				9F9C64922D68F9D700E7F025 /* ApiExplorer */,
 				9F9C64A42D68F9D800E7F025 /* ApiExplorerTests */,
 				9F9C64AE2D68F9D800E7F025 /* ApiExplorerUITests */,
-				9F7218A730C1C4C90072FB43 /* UDP-Concurrency-Plan.md */,
 				9F9C64912D68F9D700E7F025 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -240,7 +237,6 @@
 			files = (
 				9F9CA5392DE8B1BE00C88BDF /* ApiLaunch.storyboard in Resources */,
 				9FA7E4D12DA59CC2007DFB88 /* README.md in Resources */,
-				9F7218A830C1C4C90072FB43 /* UDP-Concurrency-Plan.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
