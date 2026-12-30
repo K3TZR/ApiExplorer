@@ -7,16 +7,7 @@
       "location" : "https://github.com/K3TZR/ApiPackage.git",
       "state" : {
         "branch" : "main",
-        "revision" : "7fcea46c324bd0cca75ad84158828594ad17f5b4"
-      }
-    },
-    {
-      "identity" : "audiopackage",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/K3TZR/AudioPackage.git",
-      "state" : {
-        "revision" : "04397dfb2664fbbc0bc9e1754360f60419952be9",
-        "version" : "1.0.0"
+        "revision" : "a3bcd51dd8d42a6b7c6c0064ab6a06a9412b3d7d"
       }
     },
     {
