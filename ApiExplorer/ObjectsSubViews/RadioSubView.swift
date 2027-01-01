@@ -27,6 +27,8 @@ struct RadioSubView: View {
         Line1View
         Line2View
         Line3View
+        Divider()
+          .background(.green)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       
