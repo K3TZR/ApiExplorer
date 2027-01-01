@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import ApiExplorer
 
+@MainActor
 private final class TestTokenStore: SmartlinkTokenStore {
     var token: String?
     var failWrites = false
@@ -21,6 +22,32 @@ private final class TestTokenStore: SmartlinkTokenStore {
 
 @MainActor
 struct PreferencesStoreTests {
+    @Test func clearDiscardsPendingRowsAndRefilterRestoresHistory() async throws {
+        let name = "PreferencesStoreTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let settings = PreferencesStore(defaults, tokenStore: TestTokenStore())
+        let messages = MessagesModel(settings)
+        messages.start(false)
+        messages.tcpProcessor("C|before", isInput: false)
+        messages.clear()
+        for index in 0..<100 {
+            messages.tcpProcessor("C|\(index)", isInput: false)
+        }
+        messages.stop(false)
+        messages.tcpProcessor("C|ignored", isInput: false)
+        for _ in 0..<100 where messages.filteredMessages.count < 100 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let expected = (0..<100).map { "C|\($0)" }
+        #expect(messages.filteredMessages.map(\.text) == expected)
+        messages.reFilter()
+        for _ in 0..<100 where messages.filteredMessages.count < 101 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(messages.filteredMessages.map(\.text) == ["C|before"] + expected)
+    }
+
     @Test func externalPreferencesChangesUpdateMessageFilteringRepeatedly() async throws {
         let suiteName = "PreferencesStoreTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
@@ -52,7 +79,7 @@ struct PreferencesStoreTests {
         #expect(messages.filteredMessages.map(\.text) == ["C|beta"])
     }
 
-    @Test func tokenIsReadUpdatedAndDeletedThroughStore() throws {
+    @Test func tokenIsReadUpdatedAndDeletedThroughStore() async throws {
         let suiteName = "PreferencesStoreTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -60,16 +87,16 @@ struct PreferencesStoreTests {
         store.token = "initial"
 
         let settings = PreferencesStore(defaults, tokenStore: store)
-        #expect(settings.smartlinkRefreshToken == "initial")
-        settings.smartlinkRefreshToken = "rotated"
+        #expect(await settings.loadSmartlinkRefreshToken() == "initial")
+        await settings.saveSmartlinkRefreshToken("rotated")
         #expect(store.token == "rotated")
         #expect(defaults.object(forKey: "smartlinkRefreshToken") == nil)
-        #expect(PreferencesStore(defaults, tokenStore: store).smartlinkRefreshToken == "rotated")
-        settings.smartlinkRefreshToken = nil
+        #expect(await PreferencesStore(defaults, tokenStore: store).loadSmartlinkRefreshToken() == "rotated")
+        await settings.saveSmartlinkRefreshToken(nil)
         #expect(store.token == nil)
     }
 
-    @Test func resetRestoresLiveAndPersistedDefaults() throws {
+    @Test func resetRestoresLiveAndPersistedDefaults() async throws {
         let suiteName = "PreferencesStoreTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -79,12 +106,12 @@ struct PreferencesStoreTests {
         settings.alertOnError = false
         settings.stationObjectFilters = []
         settings.stationName = "Changed"
-        settings.smartlinkRefreshToken = "secret"
+        await settings.saveSmartlinkRefreshToken("secret")
         defaults.set("keep", forKey: "unrelatedPreference")
         defaults.set(0.6, forKey: SettingsKey.allRadioPaneFraction.rawValue)
         defaults.set(0.7, forKey: SettingsKey.objectsRadioPaneFraction.rawValue)
 
-        try settings.reset()
+        try await settings.reset()
 
         #expect(defaults.integer(forKey: SettingsKey.fontSize.rawValue) == Preferences.fontSize)
         #expect(settings.alertOnError)
@@ -100,20 +127,20 @@ struct PreferencesStoreTests {
         #expect(restored.alertOnError)
         #expect(restored.stationName == "ApiExplorer")
         #expect(restored.stationObjectFilters == settings.stationObjectFilters)
-        #expect(restored.smartlinkRefreshToken == nil)
+        #expect(await restored.loadSmartlinkRefreshToken() == nil)
     }
 
-    @Test func resetLeavesSettingsIntactWhenTokenDeletionFails() throws {
+    @Test func resetLeavesSettingsIntactWhenTokenDeletionFails() async throws {
         let suiteName = "PreferencesStoreTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let store = TestTokenStore()
         let settings = PreferencesStore(defaults, tokenStore: store)
         defaults.set(24, forKey: SettingsKey.fontSize.rawValue)
-        settings.smartlinkRefreshToken = "secret"
+        await settings.saveSmartlinkRefreshToken("secret")
         store.failWrites = true
 
-        #expect(throws: (any Error).self) { try settings.reset() }
+        await #expect(throws: (any Error).self) { try await settings.reset() }
         #expect(defaults.integer(forKey: SettingsKey.fontSize.rawValue) == 24)
         #expect(defaults.integer(forKey: "fontSize") == 24)
         #expect(settings.smartlinkRefreshToken == "secret")
@@ -189,7 +216,7 @@ struct PreferencesStoreTests {
         #expect(defaults.data(forKey: "defaultGui") == Data("invalid json".utf8))
     }
 
-    @Test func tokenReadFailureDoesNotModifyStore() throws {
+    @Test func tokenReadFailureDoesNotModifyStore() async throws {
         let suiteName = "PreferencesStoreTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -197,10 +224,10 @@ struct PreferencesStoreTests {
         store.token = "saved"
         store.failReads = true
 
-        #expect(PreferencesStore(defaults, tokenStore: store).smartlinkRefreshToken == nil)
+        #expect(await PreferencesStore(defaults, tokenStore: store).loadSmartlinkRefreshToken() == nil)
         #expect(store.token == "saved")
         store.failReads = false
-        #expect(PreferencesStore(defaults, tokenStore: store).smartlinkRefreshToken == "saved")
+        #expect(await PreferencesStore(defaults, tokenStore: store).loadSmartlinkRefreshToken() == "saved")
     }
 
     @Test func failedCodableEncodingLeavesStoredValueUnchanged() throws {

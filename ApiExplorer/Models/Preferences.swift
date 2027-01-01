@@ -109,8 +109,7 @@ enum Preferences {
     defaults.register(defaults: defaultValues)
   }
 
-  static func reset(in defaults: UserDefaults, tokenStore: any SmartlinkTokenStore) throws {
-    try tokenStore.write(nil)
+  static func reset(in defaults: UserDefaults) {
     for key in SettingsKey.allCases {
       defaults.removeObject(forKey: key.rawValue)
     }

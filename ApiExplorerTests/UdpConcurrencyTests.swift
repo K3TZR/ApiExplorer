@@ -13,6 +13,21 @@ private final class PacketRecorder: StreamProcessor {
 
 @MainActor
 struct UdpConcurrencyTests {
+    @Test func meterPacketKeepsFirstReadingAndScalesSignedValues() async {
+        let api = ApiModel()
+        let level = ApiPackage.Meter(257)
+        level.units = "dbm"
+        let voltage = ApiPackage.Meter(2)
+        voltage.units = "volts"
+        api.meters = [level, voltage]
+        var packet = Vita(type: .txAudio, streamId: 1)
+        packet.payloadData = [1, 1, 0xff, 0x80, 1, 1, 0, 0, 0, 2, 2, 0, 0]
+        packet.payloadSize = packet.payloadData.count
+        await MeterStream(1, apiModel: api).streamProcessor(packet)
+        #expect(level.value == -1)
+        #expect(voltage.value == 2)
+    }
+
     @Test func loopbackDeliveryAndReconnect() async throws {
         let udp = Udp(receivePort: 23000)
         let recorder = PacketRecorder()

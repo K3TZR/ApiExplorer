@@ -15,9 +15,22 @@ import ApiPackage
 @MainActor
 @Observable
 public final class MessagesModel: TcpProcessor {
-  
+
   public init(_ settings: PreferencesStore) {
     _settings = settings
+    let (stream, continuation) = AsyncStream<Event>.makeStream()
+    events = continuation
+    let initial = Options(settings)
+    Task { [weak self] in
+      await Self.process(stream, initial: initial, events: continuation) { [weak self] batch, replace, revision in
+        guard let self, self.revision == revision else { return }
+        if replace {
+          self.filteredMessages = batch
+        } else {
+          self.filteredMessages.append(contentsOf: batch)
+        }
+      }
+    }
     observeFilterSettings()
   }
 
@@ -39,9 +52,9 @@ public final class MessagesModel: TcpProcessor {
 
   // ----------------------------------------------------------------------------
   // MARK: - Public properties
-  
+
   public private(set) var filteredMessages = [TcpMessage]()
-  
+
   public enum Filter: String, Codable, CaseIterable, Sendable {
     case all
     case prefix
@@ -56,9 +69,10 @@ public final class MessagesModel: TcpProcessor {
   // ----------------------------------------------------------------------------
   // MARK: - Private properties
 
-  private var allMessages = [TcpMessage]()
+  nonisolated private let events: AsyncStream<Event>.Continuation
+  private var revision = 0
   private let _settings: PreferencesStore
-  private var _startTime: Date?
+  deinit { events.finish() }
 
   private var intervalFormatter: NumberFormatter = {
     let f = NumberFormatter()
@@ -69,10 +83,12 @@ public final class MessagesModel: TcpProcessor {
 
   // ----------------------------------------------------------------------------
   // MARK: - Public methods
-  
+
   /// Clears the current filtered view of messages without modifying the stored message history.
   public func clear() {
-    removeAllFilteredMessages()
+    revision += 1
+    filteredMessages.removeAll()
+    events.yield(.clear(revision))
   }
 
   /// Returns a newline-separated string of the filtered messages with formatted time intervals for exporting or saving.
@@ -86,17 +102,18 @@ public final class MessagesModel: TcpProcessor {
 
   /// Rebuilds the filteredMessages array from the full message history using the current filter settings. This is the single source of truth for the filtered view.
   public func reFilter() {
-    filteredMessages = allMessages.filter { passesCurrentFilter($0) }
+    revision += 1
+    events.yield(.filter(Options(_settings), revision))
   }
 
   public func removePings() {
-    allMessages.removeAll { $0.text.contains("|ping") }
+    events.yield(.removePings)
     reFilter()
   }
-  
+
   /// Starts message capture and interval timing. Optionally clears the filtered view.
   public func start(_ clearOnStart: Bool) {
-    _startTime = Date()
+    events.yield(.capture(Date()))
     if clearOnStart {
       clear()
     }
@@ -104,98 +121,136 @@ public final class MessagesModel: TcpProcessor {
     
   /// Stops message capture. Optionally clears the filtered view.
   public func stop(_ clearOnStop: Bool) {
-    _startTime = nil
+    events.yield(.capture(nil))
     if clearOnStop {
       clear()
     }
   }
 
   // ----------------------------------------------------------------------------
-  // MARK: - Nonisolated public method
-  
-  /// Processes an incoming or outgoing TCP line. Safe to call from background threads; work is marshaled to the MainActor.
+
   nonisolated public func tcpProcessor(_ text: String, isInput: Bool) {
-    Task { @MainActor in
-      let timeStamp = Date()
-      
-      if let startTime = _startTime {
-        // Snapshot settings to avoid accessing MainActor-isolated properties from nonisolated contexts
-        let showReplies = _settings.showReplies
-        let ignoreGps = _settings.ignoreGps
-        let showPings = _settings.showPings
+    events.yield(.line(text, isInput, Date()))
+  }
 
-        // Ignore routine replies: 'R|<error>|<data>' where error == "0" and data is empty
-        func ignoreReply(_ text: String) -> Bool {
-          if text.first == "R" && showReplies { return false } // explicitly showing all replies
-          guard text.first == "R" else { return false } // not a reply
-          let parts = text.split(separator: "|", omittingEmptySubsequences: false)
-          guard parts.count >= 3 else { return false } // incomplete
-          let errorField = parts[1]
-          let dataField = parts[2]
-          return errorField == "0" && dataField.isEmpty
+  private enum Event: Sendable {
+    case capture(Date?)
+    case line(String, Bool, Date)
+    case filter(Options, Int)
+    case clear(Int)
+    case removePings
+    case flush
+  }
+
+  // One consumer preserves ordering across capture, filter changes and incoming lines.
+  @concurrent
+  private static func process(
+    _ stream: AsyncStream<Event>, initial: Options, events: AsyncStream<Event>.Continuation,
+    publish: @MainActor @Sendable ([TcpMessage], Bool, Int) -> Void
+  ) async {
+    var options = initial
+    var history = [TcpMessage]()
+    var pending = [TcpMessage]()
+    var start: Date?
+    var revision = 0
+    var scheduled = false
+    for await event in stream {
+      switch event {
+      case .capture(let date):
+        start = date
+      case .clear(let next):
+        revision = next
+        pending.removeAll()
+      case .removePings:
+        history.removeAll { $0.text.contains("|ping") }
+      case .filter(let updated, let next):
+        revision = next
+        options = updated
+        pending.removeAll()
+        await publish(history.filter { options.matches($0) }, true, revision)
+      case .line(let text, let input, let date):
+        guard let start, options.accepts(text, input: input) else { continue }
+        let message = TcpMessage(text: text, isInput: input, timeStamp: date, interval: date.timeIntervalSince(start))
+        history.append(message)
+        guard options.matches(message) else { continue }
+        pending.append(message)
+        if !scheduled {
+          scheduled = true
+          Task {
+            try? await Task.sleep(for: .milliseconds(16))
+            events.yield(.flush)
+          }
         }
-
-        // ignore received replies unless they are non-zero or contain additional data
-        if isInput && ignoreReply(text) { return }
-        // ignore received gps messages unless ignoreGps is false
-        if isInput && text.prefix(6) == "S0|gps" && ignoreGps { return }
-        // ignore sent "ping" messages unless showPings is true
-        if text.contains("ping") && showPings == false { return }
-        
-        let msg = TcpMessage(text: text, isInput: isInput, timeStamp: timeStamp, interval: timeStamp.timeIntervalSince(startTime))
-        
-        // add it to the backing collection
-        allMessages.append(msg)
-        
-        // update filtered view based on current settings
-        reFilter()
+      case .flush:
+        scheduled = false
+        if !pending.isEmpty {
+          await publish(pending, false, revision)
+          pending.removeAll()
+        }
       }
     }
   }
 
-  // ----------------------------------------------------------------------------
-  // MARK: - Private methods
+  private struct Options: Sendable {
+    let filter: Filter
+    let filterText: String
+    let showReplies: Bool
+    let ignoreGps: Bool
+    let showPings: Bool
 
-  private func passesCurrentFilter(_ msg: TcpMessage) -> Bool {
-    let text = msg.text
-    let filterText = _settings.messageFilterText
+    @MainActor init(_ settings: PreferencesStore) {
+      filter = settings.messageFilter
+      filterText = settings.messageFilterText
+      showReplies = settings.showReplies
+      ignoreGps = settings.ignoreGps
+      showPings = settings.showPings
+    }
 
-    switch _settings.messageFilter {
-    case .all:
-      return true
+    nonisolated func accepts(_ text: String, input: Bool) -> Bool {
+      if input && !showReplies && text.hasPrefix("R") {
+        let parts = text.split(separator: "|", omittingEmptySubsequences: false)
+        if parts.count >= 3 && parts[1] == "0" && parts[2].isEmpty { return false }
+      }
+      if input && ignoreGps && text.hasPrefix("S0|gps") { return false }
+      return showPings || !text.contains("ping")
+    }
 
-    case .prefix:
-      // Empty prefix shows all
-      guard !filterText.isEmpty else { return true }
-      // Allow user to specify with or without leading pipe
-      let normalized = filterText.hasPrefix("|") ? String(filterText.dropFirst()) : filterText
-      return text.localizedCaseInsensitiveContains("|" + normalized)
+    nonisolated func matches(_ msg: TcpMessage) -> Bool {
+      let text = msg.text
 
-    case .includes:
-      guard !filterText.isEmpty else { return true }
-      return text.range(of: filterText, options: [.caseInsensitive]) != nil
 
-    case .excludes:
-      guard !filterText.isEmpty else { return true }
-      return text.range(of: filterText, options: [.caseInsensitive]) == nil
+      switch filter {
+      case .all:
+        return true
 
-    case .command:
-      return text.hasPrefix("C")
+      case .prefix:
+        // Empty prefix shows all
+        guard !filterText.isEmpty else { return true }
+        // Allow user to specify with or without leading pipe
+        let normalized = filterText.hasPrefix("|") ? String(filterText.dropFirst()) : filterText
+        return text.localizedCaseInsensitiveContains("|" + normalized)
 
-    case .S0:
-      return text.hasPrefix("S0|")
+      case .includes:
+        guard !filterText.isEmpty else { return true }
+        return text.range(of: filterText, options: [.caseInsensitive]) != nil
 
-    case .status:
-      // Status messages start with 'S' but exclude S0 (which is handled above)
-      return text.hasPrefix("S") && !text.hasPrefix("S0|")
+      case .excludes:
+        guard !filterText.isEmpty else { return true }
+        return text.range(of: filterText, options: [.caseInsensitive]) == nil
 
-    case .reply:
-      return text.hasPrefix("R")
+      case .command:
+        return text.hasPrefix("C")
+
+      case .S0:
+        return text.hasPrefix("S0|")
+
+      case .status:
+        // Status messages start with 'S' but exclude S0 (which is handled above)
+        return text.hasPrefix("S") && !text.hasPrefix("S0|")
+
+      case .reply:
+        return text.hasPrefix("R")
+      }
     }
   }
-  
-  private func removeAllFilteredMessages() {
-    filteredMessages.removeAll()
-  }
 }
-

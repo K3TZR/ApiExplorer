@@ -60,7 +60,6 @@ struct MessagesView: View {
 
 private struct FilterView: View {
   
-  @Environment(ViewModel.self) private var viewModel
   @AppStorage(SettingsKey.messageFilter.rawValue) private var messageFilter = MessagesModel.Filter.all
   @AppStorage(SettingsKey.messageFilterText.rawValue) private var messageFilterText = ""
   
@@ -68,8 +67,6 @@ private struct FilterView: View {
   @State private var showIssues: Bool = false
 
   var body: some View {
-    @Bindable var viewModelBinding = viewModel
-    
     HStack {
       HStack {
         Button("MESSAGE Type") {showMessageFilterSettings.toggle()}
@@ -81,15 +78,9 @@ private struct FilterView: View {
         Text(messageFilter.rawValue)
           .frame(width: 100, alignment: .leading)
       }
-      .onChange(of: messageFilter) {
-        viewModel.messages.reFilter()
-      }
       
       ClearableTextField(placeholder: "filter text", text: $messageFilterText)
         .frame(width: 400)
-        .onChange(of: messageFilterText) {
-          viewModel.messages.reFilter()
-        }
       Spacer()
       Button("Issues") {showIssues.toggle()}
         .popover(isPresented: $showIssues, arrowEdge: .bottom) {
@@ -184,7 +175,7 @@ public struct IssuesPopover: View {
         Divider()
         HStack {
           Spacer()
-          Button("Save") { saveIssues() }
+          Button("Save") { Task { await saveIssues() } }
         }
       }
 #endif
@@ -197,17 +188,23 @@ public struct IssuesPopover: View {
   }
 
 #if os(macOS)
-  private func saveIssues() {
+  @concurrent
+  private static func writeIssues(_ issues: [String: String], to url: URL) async throws {
     let contents = issues.isEmpty ? "None" : issues.sorted { $0.key < $1.key }.map(\.value).joined(separator: "\n")
+    try contents.write(to: url, atomically: false, encoding: .utf8)
+  }
+
+  private func saveIssues() async {
     let panel = NSSavePanel()
     panel.nameFieldStringValue = "Issues.txt"
     panel.directoryURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
     panel.allowedContentTypes = [.plainText]
-    guard panel.runModal() == .OK, let url = panel.url else { return }
-    defer { url.stopAccessingSecurityScopedResource() }
+    guard await panel.begin() == .OK, let url = panel.url else { return }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
     do {
-      try contents.write(to: url, atomically: false, encoding: .utf8)
+      try await Self.writeIssues(issues, to: url)
     } catch {
       let alert = NSAlert(error: error)
       alert.messageText = "Unable to Save Issues"

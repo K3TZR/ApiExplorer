@@ -374,8 +374,8 @@ public class ViewModel {
         showLogAlert(AlertInfo("SmartLink Login Failed", "Unable to sign in. Check your credentials and try again."))
         return
       }
-      settings.smartlinkRefreshToken = tokens.refreshToken
       _smartlinkIdToken = tokens.idToken
+      await settings.saveSmartlinkRefreshToken(tokens.refreshToken)
     }
   }
   
@@ -437,14 +437,16 @@ public class ViewModel {
       return
     }
 
-    if let idToken = _smartlinkIdToken, listener.isValid(idToken) {
-      if !listener.connect(Tokens(idToken, settings.smartlinkRefreshToken)) {
-        activeSheet = .smartlinkLogin
-      }
-    } else if let refreshToken = settings.smartlinkRefreshToken, !refreshToken.isEmpty {
-      Task {
+    Task {
+      let refreshToken = await settings.loadSmartlinkRefreshToken()
+      guard settings.smartlinkEnabled else { return }
+      if let idToken = _smartlinkIdToken, listener.isValid(idToken) {
+        if !listener.connect(Tokens(idToken, refreshToken)) {
+          activeSheet = .smartlinkLogin
+        }
+      } else if let refreshToken, !refreshToken.isEmpty {
         let tokens = await listener.refreshTokens(refreshToken)
-        if let tokens { settings.smartlinkRefreshToken = tokens.refreshToken }
+        if let tokens { await settings.saveSmartlinkRefreshToken(tokens.refreshToken) }
         guard settings.smartlinkEnabled else { return }
         if let tokens {
           _smartlinkIdToken = tokens.idToken
@@ -454,9 +456,9 @@ public class ViewModel {
         } else {
           activeSheet = .smartlinkLogin
         }
+      } else {
+        activeSheet = .smartlinkLogin
       }
-    } else {
-      activeSheet = .smartlinkLogin
     }
   }
   

@@ -64,12 +64,6 @@ public class PreferencesStore {
     showReplies = _settings.bool(forKey: SettingsKey.showReplies.rawValue)
     smartlinkEnabled = _settings.bool(forKey: SettingsKey.smartlinkEnabled.rawValue)
     smartlinkLoginRequired = _settings.bool(forKey: SettingsKey.smartlinkLoginRequired.rawValue)
-    do {
-      smartlinkRefreshToken = try tokenStore.read()
-    } catch {
-      Logger.settings.error("Unable to read SmartLink token: \(error.localizedDescription, privacy: .public)")
-      smartlinkRefreshToken = nil
-    }
     smartlinkUser = _settings.string(forKey: SettingsKey.smartlinkUser.rawValue) ?? ""
     stationName = _settings.string(forKey: SettingsKey.stationName.rawValue) ?? "ApiExplorer"
     stationObjectFilters = SelectionStorage.readFilters(StationObjectFilter.self, from: _settings, key: SettingsKey.stationObjectFilters.rawValue)
@@ -207,15 +201,31 @@ public class PreferencesStore {
   public var showReplies: Bool { didSet { _settings.set(showReplies, forKey: SettingsKey.showReplies.rawValue) }}
   public var smartlinkEnabled: Bool { didSet { _settings.set(smartlinkEnabled, forKey: SettingsKey.smartlinkEnabled.rawValue) }}
   public var smartlinkLoginRequired: Bool { didSet { _settings.set(smartlinkLoginRequired, forKey: SettingsKey.smartlinkLoginRequired.rawValue) }}
-  public var smartlinkRefreshToken: String? {
-    didSet {
-      do {
-        try _tokenStore.write(smartlinkRefreshToken)
-      } catch {
-        Logger.settings.error("Unable to save SmartLink token: \(error.localizedDescription, privacy: .public)")
-      }
+  public private(set) var smartlinkRefreshToken: String?
+
+  public func loadSmartlinkRefreshToken() async -> String? {
+    if let smartlinkRefreshToken { return smartlinkRefreshToken }
+    let revisionAtRead = tokenRevision
+    do {
+      let token = try await _tokenStore.read()
+      // A login or reset may have completed while the Keychain was reading.
+      if tokenRevision == revisionAtRead { smartlinkRefreshToken = token }
+    } catch {
+      Logger.settings.error("Unable to read SmartLink token: \(error.localizedDescription, privacy: .public)")
+    }
+    return smartlinkRefreshToken
+  }
+
+  public func saveSmartlinkRefreshToken(_ token: String?) async {
+    tokenRevision += 1
+    smartlinkRefreshToken = token
+    do {
+      try await _tokenStore.write(token)
+    } catch {
+      Logger.settings.error("Unable to save SmartLink token: \(error.localizedDescription, privacy: .public)")
     }
   }
+
   public var smartlinkUser: String { didSet { _settings.set(smartlinkUser, forKey: SettingsKey.smartlinkUser.rawValue) }}
   public var stationName: String { didSet { _settings.set(stationName, forKey: SettingsKey.stationName.rawValue) }}
   public var stationObjectFilters: Set<StationObjectFilter> { didSet { _settings.set(SelectionStorage.encodeFilters(stationObjectFilters), forKey: SettingsKey.stationObjectFilters.rawValue) }}
@@ -226,14 +236,17 @@ public class PreferencesStore {
   
   @ObservationIgnored nonisolated(unsafe) private var defaultsObserver: NSObjectProtocol?
   private let _settings: UserDefaults
+  @ObservationIgnored private var tokenRevision = 0
   private let _tokenStore: any SmartlinkTokenStore
   
   // MARK: - Public methods
   
   /// Restores this model's settings to their defaults, leaving unrelated preferences intact.
   /// If the token cannot be deleted, no settings are reset.
-  public func reset() throws {
-    try Preferences.reset(in: _settings, tokenStore: _tokenStore)
+  public func reset() async throws {
+    try await _tokenStore.write(nil)
+    tokenRevision += 1
+    Preferences.reset(in: _settings)
 
     let defaults = PreferencesStore(_settings, tokenStore: _tokenStore)
     alertOnError = defaults.alertOnError

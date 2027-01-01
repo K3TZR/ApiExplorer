@@ -1,12 +1,12 @@
 import Foundation
 import Security
 
-protocol SmartlinkTokenStore {
-  func read() throws -> String?
-  func write(_ token: String?) throws
+protocol SmartlinkTokenStore: Sendable {
+  func read() async throws -> String?
+  func write(_ token: String?) async throws
 }
 
-struct KeychainTokenStore: SmartlinkTokenStore {
+actor KeychainTokenStore: SmartlinkTokenStore {
   private let service = (Bundle.main.bundleIdentifier ?? "ApiExplorer") + ".smartlink"
   private let account = "refreshToken"
 
