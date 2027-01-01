@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 public struct AlertView: View {
@@ -67,7 +66,6 @@ public struct AlertView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview("Normal)") {

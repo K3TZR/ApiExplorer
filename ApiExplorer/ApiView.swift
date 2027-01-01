@@ -22,7 +22,6 @@ public enum ViewMode: String {
   case all = "arrow.up.and.down.square"
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct ApiView: View {
@@ -93,7 +92,6 @@ struct ApiView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Sheets
 
 extension ApiView {
@@ -114,7 +112,6 @@ extension ApiView {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Toolbar
 
 extension View {
@@ -191,7 +188,6 @@ extension View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {

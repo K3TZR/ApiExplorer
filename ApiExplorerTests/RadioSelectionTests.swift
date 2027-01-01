@@ -5,6 +5,49 @@ import Testing
 
 @MainActor
 struct RadioSelectionTests {
+    @Test func connectionLifecycleRejectsOverlapAndRecovers() async throws {
+        let suite = "LifecycleTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = PreferencesStore(defaults)
+        settings.remoteRxAudioEnabled = false
+        settings.daxSelection = .none
+        let model = ViewModel(settings)
+        let selection = PickerSelection("radio", "station")
+
+        model.runConnection(selection) {
+            // Simulate a transport that returns success despite cancellation.
+            model.startButtonTapped()
+            #expect(model.connectionState == .disconnecting)
+            model.startButtonTapped()
+        }
+        #expect(model.connectionState == .connecting)
+        model.runConnection(PickerSelection("other", "")) {
+            Issue.record("Overlapping connection started")
+        }
+        #expect(model.api.activeSelection == selection)
+        await model.connectionTask?.value
+        #expect(model.connectionState == .disconnected)
+        #expect(model.api.activeSelection == nil)
+        #expect(model.activeSheet == nil)
+
+        model.runConnection(selection) { throw ApiError.connection }
+        await model.connectionTask?.value
+        #expect(model.connectionState == .disconnected)
+        #expect(model.api.activeSelection == nil)
+
+        model.runConnection(selection) {}
+        await model.connectionTask?.value
+        #expect(model.isConnected)
+        model.startButtonTapped()
+        model.startButtonTapped()
+        #expect(model.connectionState == .disconnecting)
+        await model.connectionTask?.value
+        #expect(model.connectionState == .disconnected)
+        #expect(model.api.activeSelection == nil)
+        #expect(model.connectionTask == nil)
+    }
+
     @Test func clearingLocalGuiDefaultOpensPickerWithoutAlert() throws {
         let suiteName = "RadioSelectionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))

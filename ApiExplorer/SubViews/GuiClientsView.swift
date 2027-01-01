@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct GuiClientsView: View {
@@ -160,7 +159,6 @@ private struct FooterView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview("GuiClientsView") {

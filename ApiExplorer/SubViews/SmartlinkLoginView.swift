@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct SmartlinkLoginView: View {
@@ -60,7 +59,6 @@ public struct SmartlinkLoginView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview(s)
 
 #Preview() {

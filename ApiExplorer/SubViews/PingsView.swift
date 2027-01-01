@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct PingsView: View {
@@ -118,7 +117,6 @@ public struct PingsView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview("PingsView") {

@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct PickerView: View {
@@ -262,7 +261,6 @@ private struct FooterView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview("Picker") {

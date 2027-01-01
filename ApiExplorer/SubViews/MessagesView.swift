@@ -12,7 +12,6 @@ import AppKit
 import UniformTypeIdentifiers
 #endif
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 struct MessagesView: View {
@@ -91,7 +90,6 @@ private struct FilterView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Extension
 
 extension MessagesView {
@@ -215,7 +213,6 @@ public struct IssuesPopover: View {
 }
 
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {

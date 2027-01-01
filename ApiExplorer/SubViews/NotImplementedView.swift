@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct NotImplementedView: View {
@@ -21,7 +20,6 @@ public struct NotImplementedView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview(s)
 
 #Preview() {

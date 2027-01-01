@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SwiftUI
+import Synchronization
 import Observation
 
 import ApiPackage
@@ -16,19 +16,17 @@ import ApiPackage
 @Observable
 public final class MessagesModel: TcpProcessor {
 
-  public init(_ settings: PreferencesStore) {
+  public init(_ settings: PreferencesStore, historyLimit: Int = 10_000) {
     _settings = settings
-    let (stream, continuation) = AsyncStream<Event>.makeStream()
-    events = continuation
-    let initial = Options(settings)
+    let limit = max(1, historyLimit)
+    capture = Mutex(CaptureBuffer(limit: limit))
+    let (stream, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    updates = continuation
     Task { [weak self] in
-      await Self.process(stream, initial: initial, events: continuation) { [weak self] batch, replace, revision in
-        guard let self, self.revision == revision else { return }
-        if replace {
-          self.filteredMessages = batch
-        } else {
-          self.filteredMessages.append(contentsOf: batch)
-        }
+      for await _ in stream {
+        try? await Task.sleep(for: .milliseconds(16))
+        guard let self else { return }
+        await self.refresh()
       }
     }
     observeFilterSettings()
@@ -50,7 +48,6 @@ public final class MessagesModel: TcpProcessor {
     }
   }
 
-  // ----------------------------------------------------------------------------
   // MARK: - Public properties
 
   public private(set) var filteredMessages = [TcpMessage]()
@@ -66,13 +63,14 @@ public final class MessagesModel: TcpProcessor {
     case S0
   }
 
-  // ----------------------------------------------------------------------------
   // MARK: - Private properties
 
-  nonisolated private let events: AsyncStream<Event>.Continuation
+  nonisolated private let capture: Mutex<CaptureBuffer>
+  nonisolated private let updates: AsyncStream<Void>.Continuation
   private var revision = 0
+  private var processedCount = 0
   private let _settings: PreferencesStore
-  deinit { events.finish() }
+  deinit { updates.finish() }
 
   private var intervalFormatter: NumberFormatter = {
     let f = NumberFormatter()
@@ -81,14 +79,15 @@ public final class MessagesModel: TcpProcessor {
     return f
   }()
 
-  // ----------------------------------------------------------------------------
   // MARK: - Public methods
 
-  /// Clears the current filtered view of messages without modifying the stored message history.
+  /// Discard retained and pending messages without interrupting capture.
   public func clear() {
     revision += 1
+    capture.withLock { $0.clear() }
+    visiblePositions.removeAll()
+    processedCount = 0
     filteredMessages.removeAll()
-    events.yield(.clear(revision))
   }
 
   /// Returns a newline-separated string of the filtered messages with formatted time intervals for exporting or saving.
@@ -100,95 +99,91 @@ public final class MessagesModel: TcpProcessor {
     return textArray.joined(separator: "\n")
   }
 
-  /// Rebuilds the filteredMessages array from the full message history using the current filter settings. This is the single source of truth for the filtered view.
   public func reFilter() {
     revision += 1
-    events.yield(.filter(Options(_settings), revision))
+    processedCount = 0
+    updates.yield()
   }
 
-  public func removePings() {
-    events.yield(.removePings)
-    reFilter()
-  }
-
-  /// Starts message capture and interval timing. Optionally clears the filtered view.
   public func start(_ clearOnStart: Bool) {
-    events.yield(.capture(Date()))
-    if clearOnStart {
-      clear()
-    }
-  }
-    
-  /// Stops message capture. Optionally clears the filtered view.
-  public func stop(_ clearOnStop: Bool) {
-    events.yield(.capture(nil))
-    if clearOnStop {
-      clear()
-    }
+    if clearOnStart { clear() }
+    capture.withLock { $0.start = Date() }
   }
 
-  // ----------------------------------------------------------------------------
+  public func stop(_ clearOnStop: Bool) {
+    capture.withLock { $0.start = nil }
+    if clearOnStop { clear() }
+  }
 
   nonisolated public func tcpProcessor(_ text: String, isInput: Bool) {
-    events.yield(.line(text, isInput, Date()))
+    if capture.withLock({ $0.append(text, input: isInput) }) {
+      updates.yield()
+    }
   }
 
-  private enum Event: Sendable {
-    case capture(Date?)
-    case line(String, Bool, Date)
-    case filter(Options, Int)
-    case clear(Int)
-    case removePings
-    case flush
-  }
-
-  // One consumer preserves ordering across capture, filter changes and incoming lines.
-  @concurrent
-  private static func process(
-    _ stream: AsyncStream<Event>, initial: Options, events: AsyncStream<Event>.Continuation,
-    publish: @MainActor @Sendable ([TcpMessage], Bool, Int) -> Void
-  ) async {
-    var options = initial
-    var history = [TcpMessage]()
-    var pending = [TcpMessage]()
+  // Only refresh notifications are coalesced. The ring retains every line up to the limit.
+  private nonisolated struct CaptureBuffer: Sendable {
+    let limit: Int
     var start: Date?
-    var revision = 0
-    var scheduled = false
-    for await event in stream {
-      switch event {
-      case .capture(let date):
-        start = date
-      case .clear(let next):
-        revision = next
-        pending.removeAll()
-      case .removePings:
-        history.removeAll { $0.text.contains("|ping") }
-      case .filter(let updated, let next):
-        revision = next
-        options = updated
-        pending.removeAll()
-        await publish(history.filter { options.matches($0) }, true, revision)
-      case .line(let text, let input, let date):
-        guard let start, options.accepts(text, input: input) else { continue }
-        let message = TcpMessage(text: text, isInput: input, timeStamp: date, interval: date.timeIntervalSince(start))
-        history.append(message)
-        guard options.matches(message) else { continue }
-        pending.append(message)
-        if !scheduled {
-          scheduled = true
-          Task {
-            try? await Task.sleep(for: .milliseconds(16))
-            events.yield(.flush)
-          }
-        }
-      case .flush:
-        scheduled = false
-        if !pending.isEmpty {
-          await publish(pending, false, revision)
-          pending.removeAll()
-        }
+    var count = 0
+    var storage = [TcpMessage]()
+
+    mutating func clear() {
+      storage.removeAll()
+      count = 0
+    }
+
+    mutating func append(_ text: String, input: Bool) -> Bool {
+      guard let start else { return false }
+      let date = Date()
+      let message = TcpMessage(text: text, isInput: input, timeStamp: date, interval: date.timeIntervalSince(start))
+      if storage.count < limit {
+        storage.append(message)
+      } else {
+        storage[count % limit] = message
+      }
+      count += 1
+      return true
+    }
+
+    func snapshot(since processed: Int) -> (lines: [TcpMessage], first: Int, end: Int) {
+      let first = count - storage.count
+      let lines = (max(first, processed)..<count).map { storage[$0 % limit] }
+      return (lines, first, count)
+    }
+  }
+
+  // Track the capture position of each visible row so hidden lines also evict old rows.
+  @ObservationIgnored private var visiblePositions = [Int]()
+
+  private func refresh() async {
+    let currentRevision = revision
+    let processed = processedCount
+    let batch = capture.withLock { $0.snapshot(since: processed) }
+    let matches = await Self.filter(batch.lines, using: Options(_settings))
+    guard revision == currentRevision else { return }
+
+    if processed == 0 {
+      visiblePositions.removeAll()
+      filteredMessages.removeAll()
+    } else {
+      let expired = visiblePositions.prefix { $0 < batch.first }.count
+      if expired > 0 {
+        visiblePositions.removeFirst(expired)
+        filteredMessages.removeFirst(expired)
       }
     }
+    let offset = batch.end - batch.lines.count
+    if !matches.isEmpty {
+      visiblePositions.append(contentsOf: matches.map { offset + $0 })
+      filteredMessages.append(contentsOf: matches.map { batch.lines[$0] })
+    }
+    processedCount = batch.end
+  }
+
+  @concurrent
+  private static func filter(_ lines: [TcpMessage], using options: Options) async -> [Int] {
+    lines.indices.filter { options.matches(lines[$0]) }
   }
 
   private struct Options: Sendable {
@@ -206,18 +201,18 @@ public final class MessagesModel: TcpProcessor {
       showPings = settings.showPings
     }
 
-    nonisolated func accepts(_ text: String, input: Bool) -> Bool {
-      if input && !showReplies && text.hasPrefix("R") {
+    nonisolated func matches(_ msg: TcpMessage) -> Bool {
+      let text = msg.text
+      if msg.isInput && !showReplies && text.hasPrefix("R") {
         let parts = text.split(separator: "|", omittingEmptySubsequences: false)
         if parts.count >= 3 && parts[1] == "0" && parts[2].isEmpty { return false }
       }
-      if input && ignoreGps && text.hasPrefix("S0|gps") { return false }
-      return showPings || !text.contains("ping")
-    }
-
-    nonisolated func matches(_ msg: TcpMessage) -> Bool {
-      let text = msg.text
-
+      if msg.isInput && ignoreGps && text.hasPrefix("S0|gps") { return false }
+      if !showPings, !msg.isInput, text.hasPrefix("C"),
+         let separator = text.firstIndex(of: "|"),
+         text[text.index(after: separator)...].trimmingCharacters(in: .whitespacesAndNewlines) == "ping" {
+        return false
+      }
 
       switch filter {
       case .all:

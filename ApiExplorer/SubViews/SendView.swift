@@ -16,7 +16,6 @@ extension View {
 }
 #endif
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 public struct SendView: View {
@@ -49,7 +48,6 @@ public struct SendView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {

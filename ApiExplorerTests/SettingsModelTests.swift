@@ -22,7 +22,7 @@ private final class TestTokenStore: SmartlinkTokenStore {
 
 @MainActor
 struct PreferencesStoreTests {
-    @Test func clearDiscardsPendingRowsAndRefilterRestoresHistory() async throws {
+    @Test func clearDiscardsPendingRowsAndRefilterKeepsThemCleared() async throws {
         let name = "PreferencesStoreTests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
@@ -42,10 +42,17 @@ struct PreferencesStoreTests {
         let expected = (0..<100).map { "C|\($0)" }
         #expect(messages.filteredMessages.map(\.text) == expected)
         messages.reFilter()
-        for _ in 0..<100 where messages.filteredMessages.count < 101 {
+        settings.messageFilter = .includes
+        settings.messageFilterText = "C|99"
+        for _ in 0..<100 where messages.filteredMessages.count != 1 {
             try await Task.sleep(for: .milliseconds(10))
         }
-        #expect(messages.filteredMessages.map(\.text) == ["C|before"] + expected)
+        #expect(messages.filteredMessages.map(\.text) == ["C|99"])
+        settings.messageFilter = .all
+        for _ in 0..<100 where messages.filteredMessages.count != 100 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(messages.filteredMessages.map(\.text) == expected)
     }
 
     @Test func externalPreferencesChangesUpdateMessageFilteringRepeatedly() async throws {
@@ -196,6 +203,27 @@ struct PreferencesStoreTests {
         #expect(restored.commandsArray == ["one", "two"])
         #expect(restored.stationName == "Station")
         #expect(restored.viewMode == .objects)
+    }
+
+    @Test func reloadAppliesExternalChangesWithoutRewritingStoredValues() throws {
+        let name = "PreferencesStoreTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let settings = PreferencesStore(defaults, tokenStore: TestTokenStore())
+        settings.viewMode = .objects
+        settings.stationName = "Previous"
+        defaults.set("unknown", forKey: SettingsKey.viewMode.rawValue)
+        defaults.removeObject(forKey: SettingsKey.stationName.rawValue)
+        defaults.set(["one", "two"], forKey: SettingsKey.commandsArray.rawValue)
+
+        settings.reloadChangedPreferences()
+
+        #expect(settings.viewMode == .all)
+        #expect(settings.stationName == "ApiExplorer")
+        #expect(settings.commandsArray == ["one", "two"])
+        let persisted = defaults.persistentDomain(forName: name)
+        #expect(persisted?[SettingsKey.viewMode.rawValue] as? String == "unknown")
+        #expect(persisted?[SettingsKey.stationName.rawValue] == nil)
     }
 
     @Test func invalidEnumsAndCorruptSelectionsFallBackSafely() throws {

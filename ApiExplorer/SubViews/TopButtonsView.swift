@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 public struct TopButtonsView: View {
@@ -28,14 +27,24 @@ public struct TopButtonsView: View {
   @State private var showRxStreams = false
 
   private var startButtonDisabled: Bool {
-    return !(directEnabled || localEnabled || smartlinkEnabled)
+    viewModel.connectionState == .disconnecting ||
+      (viewModel.connectionState == .disconnected && !(directEnabled || localEnabled || smartlinkEnabled))
+  }
+
+  private var connectionButtonTitle: LocalizedStringKey {
+    switch viewModel.connectionState {
+    case .disconnected: "Start"
+    case .connecting: "Cancel"
+    case .connected: "Stop"
+    case .disconnecting: "Stopping…"
+    }
   }
   
   public var body: some View {
     
     HStack(spacing: 0) {
       // Connection initiation
-      Button(viewModel.isConnected ? "Stop" : "Start") {
+      Button(connectionButtonTitle) {
         viewModel.settings.reloadChangedPreferences()
         viewModel.startButtonTapped()
       }
@@ -46,7 +55,7 @@ public struct TopButtonsView: View {
       
       Toggle("Gui", isOn: $isGui)
         .toggleStyle(CustomToggleStyle())
-        .disabled(viewModel.isConnected)
+        .disabled(viewModel.connectionState != .disconnected)
       
       Spacer()
       
@@ -65,7 +74,7 @@ public struct TopButtonsView: View {
           set: { viewModel.smartlinkButtonChanged($0) }
         ))
       }
-      .disabled(viewModel.isConnected)
+      .disabled(viewModel.connectionState != .disconnected)
       .toggleStyle(CustomToggleStyle())
       
       Spacer()
@@ -109,7 +118,6 @@ public struct TopButtonsView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {

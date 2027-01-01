@@ -10,7 +10,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct SettingsView: View {
@@ -160,7 +159,6 @@ public struct SettingsView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview("SettingsView") {

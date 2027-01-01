@@ -6,25 +6,23 @@
 //
 
 import Foundation
-import SwiftUI
-import SwiftyPing
+import Observation
 
 import ApiPackage
-import AudioPackage
 
 @MainActor
 @Observable
 public class ViewModel {
-  // ----------------------------------------------------------------------------
   // MARK: - Initialization
   
   public init(_ settings: PreferencesStore) {
     messages = MessagesModel(settings)
-    api = ApiModel()
+    let api = ApiModel()
+    self.api = api
+    audio = AudioPlaybackController(api: api, settings: settings)
     self.settings = settings
   }
   
-  // ----------------------------------------------------------------------------
   // MARK: - Public properties
   
   // models
@@ -36,26 +34,31 @@ public class ViewModel {
   public var activeSheet: ActiveSheet?
   public var alertInfo: AlertInfo?
   public var initialized: Bool = false
-  public var isConnected: Bool = false
-  public var pingResult: String = ""
+  public enum ConnectionState {
+    case disconnected, connecting, connected, disconnecting
+  }
+
+  public private(set) var connectionState: ConnectionState = .disconnected
+  public var isConnected: Bool { connectionState == .connected }
+  @ObservationIgnored private(set) var connectionTask: Task<Void, Never>?
+  public var pingResult: String { pingService.result }
   public var selection: String?
 #if os(iOS)
   public var showSettings: Bool = false
 #endif
   
-  // ----------------------------------------------------------------------------
   // MARK: - Private properties
   
   private var _smartlinkIdToken: String?
   private var pendingAlerts: [AlertInfo] = []
   private var showPickerAfterAlerts = false
-  private(set) var failedDaxChannel: Int?
-  private var daxPlaybackRequestId: UUID?
+  private let pingService = PingService()
+  private let audio: AudioPlaybackController
+  var failedDaxChannel: Int? { audio.failedDaxChannel }
   
   private let kDomain             = "https://frtest.auth0.com/"
   private let kClientId           = "4Y9fEIIsVYyQo5u6jr7yBWc4lV5ugC2m"
   
-  // ----------------------------------------------------------------------------
   // MARK: - Public action methods
   
   public func showLogAlert(_ info: AlertInfo) {
@@ -87,69 +90,10 @@ public class ViewModel {
   
   public func daxSelectionChanged(_ oldValue: DaxChoice, _ newValue: DaxChoice) {
     settings.daxSelection = newValue
-    updateDaxPlayback(newValue)
+    if isConnected { audio.updateDaxPlayback(newValue) }
   }
 
-  private func updateDaxPlayback(_ selection: DaxChoice) {
-    let requestId = UUID()
-    daxPlaybackRequestId = requestId
-    failedDaxChannel = nil
-    guard isConnected, let streamModel = api.streamModel else { return }
 
-    if let playback = streamModel.daxRxPlayback {
-      streamModel.daxRxPlayback = nil
-      api.streamRemove(playback.streamId)
-      Task { await playback.output.stop() }
-    }
-
-    let channel: Int? = switch selection {
-    case .rx0: 1
-    case .rx1: 2
-    case .rx2: 3
-    case .rx3: 4
-    default: nil
-    }
-    guard let channel else { return }
-
-    api.streamRequest(.daxRxAudioStream, daxChannel: channel) { [weak self, weak streamModel] _, reply in
-      guard let self, let streamModel, api.streamModel === streamModel else { return }
-      // The callback receives the full R<sequence>|<status>|<payload> reply.
-      let fields = reply.split(separator: "|", omittingEmptySubsequences: false)
-      guard fields.count >= 2, fields[1] == "0" else {
-        if daxPlaybackRequestId == requestId { failedDaxChannel = channel }
-        return
-      }
-      guard fields.count >= 3, let streamId = String(fields[2]).trimmed.streamId else {
-        if daxPlaybackRequestId == requestId { failedDaxChannel = channel }
-        appLog(.error, "Invalid stream ID for DAX channel \(channel): \(reply)")
-        return
-      }
-      guard daxPlaybackRequestId == requestId else {
-        api.streamRemove(streamId)
-        return
-      }
-
-      let output = RxAudioOutput()
-      streamModel.daxRxPlayback = (streamId, output)
-      Task {
-        do {
-          try await output.start()
-          if daxPlaybackRequestId != requestId || api.streamModel !== streamModel {
-            await output.stop()
-          }
-        } catch {
-          if streamModel.daxRxPlayback?.output === output {
-            streamModel.daxRxPlayback = nil
-            if api.streamModel === streamModel {
-              api.streamRemove(streamId)
-            }
-            appLog(.error, "Unable to start DAX audio: \(error.localizedDescription)")
-          }
-        }
-      }
-    }
-  }
-  
   public func directButtonChanged(_ newValue: Bool) {
     guard newValue else { settings.directEnabled = false; return }
     alertInfo = AlertInfo("Direct Connect", "Not Implemented (yet)")
@@ -175,13 +119,7 @@ public class ViewModel {
     Task {
       guard let listener = api.listenerLocal else { return }
       if newValue {
-        do {
-          try await listener.start(port: settings.discoveryPort)
-          if !settings.localEnabled { await listener.stop() }
-        } catch {
-          settings.localEnabled = false
-          appLog(.error, "Local discovery failed: \(error.localizedDescription)")
-        }
+        await startLocalDiscovery(listener)
       } else {
         await listener.stop()
       }
@@ -189,19 +127,16 @@ public class ViewModel {
   }
 
   public func multiflexCancelButtonTapped() {
+    guard connectionState == .disconnected else { return }
+    api.activeSelection = nil
     activeSheet = nil
   }
-  
-  public func multiflexConnectButtonTapped(_ disconnectHandle: String?) {
-    activeSheet = nil
-    if let activeSelection = api.activeSelection {
-      if let disconnectHandle {
-        api.activeSelection!.disconnectHandle = disconnectHandle
 
-      } else {
-        Task { await connect(activeSelection) }
-      }
-    }
+  public func multiflexConnectButtonTapped(_ disconnectHandle: String?) {
+    guard connectionState == .disconnected, var selection = api.activeSelection else { return }
+    activeSheet = nil
+    selection.disconnectHandle = disconnectHandle
+    beginConnection(selection)
   }
   
   public func initialize() async {
@@ -221,7 +156,9 @@ public class ViewModel {
       if settings.localEnabled || settings.smartlinkEnabled {
         if settings.localEnabled {
           settings.directEnabled = false
-          try! await api.listenerLocal!.start(port: settings.discoveryPort)
+          if let listener = api.listenerLocal {
+            await startLocalDiscovery(listener)
+          }
 
         }
         if settings.smartlinkEnabled {
@@ -230,10 +167,7 @@ public class ViewModel {
         }
       }
       
-      // make sure we have a Client Id
-      if settings.guiClientId.isEmpty {
-        settings.guiClientId = UUID().uuidString
-      }
+      _ = validatedGuiClientId()
       
       // mark as initialized
       initialized = true
@@ -271,66 +205,14 @@ public class ViewModel {
   }
   
   public func ping(_ ipAddress: String) {
-    let simplePingQ = DispatchQueue(label: "simplePingQ")
-    //    var results: [String] = []
-    //    print("Pinging", ipAddress )
-    
-    // Ping indefinitely
-    let pinger = try? SwiftyPing(host: ipAddress, configuration: PingConfiguration(interval: 0.5, with: 5), queue: simplePingQ)
-    //    pinger?.observer = { (response) in
-    //      print("time = " + String(format: "%.3f ms", response.duration * 1000))
-    //      results.append("time = " + String(format: "%.3f ms", response.duration * 1000))
-    //    }
-    pinger?.targetCount = 5
-    pinger?.finished = { result in
-      //      print(results.joined(separator: "\n"))
-      let min =  String(format: "%.3f", (result.roundtrip?.minimum ?? 0) * 1_000)
-      let max =  String(format: "%.3f", (result.roundtrip?.maximum ?? 0) * 1_000)
-      let avg =  String(format: "%.3f", (result.roundtrip?.average ?? 0) * 1_000)
-      
-      self.pingResult = "Ping \(ipAddress):  Min = \(min), Max = \(max), Avg = \(avg) (ms)"
-      //      self.alertInfo = AlertInfo.init("Ping Results", "Min = \(min)\nMax = \(max)\nAvg = \(avg)")
-      //      self.showAlert = true
-    }
-    try? pinger?.startPinging()
+    pingService.ping(ipAddress)
   }
-  
+
   public func remoteRxAudioEnabledButtonChanged(_ newValue: Bool) {
     settings.remoteRxAudioEnabled = newValue
-    if isConnected {
-      if newValue {
-        guard let streamModel = api.streamModel else {
-          settings.remoteRxAudioEnabled = false
-          appLog(.error, "Unable to start Rx audio: stream model is unavailable")
-          return
-        }
-        let output = RxAudioOutput()
-        streamModel.rxAudioOutput = output
-        Task {
-          do {
-            try await output.start()
-            guard settings.remoteRxAudioEnabled, streamModel.rxAudioOutput === output else {
-              await output.stop()
-              return
-            }
-            api.remoteRxAudioRequest(compressed: settings.remoteRxAudioCompressed)
-          } catch {
-            if streamModel.rxAudioOutput === output {
-              streamModel.rxAudioOutput = nil
-              settings.remoteRxAudioEnabled = false
-              appLog(.error, "Unable to start Rx audio: \(error.localizedDescription)")
-            }
-          }
-        }
-      } else {
-        api.remoteRxAudioRemove()
-        let output = api.streamModel?.rxAudioOutput
-        api.streamModel?.rxAudioOutput = nil
-        Task { await output?.stop() }
-      }
-    }
+    if isConnected { audio.setRemoteRxEnabled(newValue) }
   }
-  
+
   public func remoteTxAudioEnabledButtonChanged(_ newValue: Bool) {
     alertInfo = AlertInfo("Remote Tx Audio Enabled", "Not Implemented (yet)")
     activeSheet = .simpleAlert
@@ -384,10 +266,22 @@ public class ViewModel {
   }
   
   public func startButtonTapped() {
-    if isConnected {
-      Task { await connectionStop() }
-      
-    } else if settings.useDefaultEnabled {
+    switch connectionState {
+    case .connecting:
+      connectionState = .disconnecting
+      connectionTask?.cancel()
+      return
+    case .connected:
+      connectionState = .disconnecting
+      connectionTask = Task { await finishDisconnect() }
+      return
+    case .disconnecting:
+      return
+    case .disconnected:
+      break
+    }
+
+    if settings.useDefaultEnabled {
       let savedDefault = settings.isGui ? settings.defaultGui : settings.defaultNonGui
       let savedSource = api.radios.first(where: { $0.id == savedDefault?.radioId })?.packet.source
       // Older versions stored all discovery sources under the same key.
@@ -486,122 +380,71 @@ public class ViewModel {
     case .all:
       settings.viewMode = .objects
     }  }
-  
-  
-  // ----------------------------------------------------------------------------
-  // MARK: - Public supporting methods
-  
-  public func vitaHeader(_ data: Data) -> [String ]{
-    var stringArray: [String] = []
-    let byteStrings = data.map { String(format: "%02X", $0) }
-    for i in stride(from: 0, to: 28, by: 16) {
-      let row = byteStrings[i..<min(i+16, 28)].joined(separator: " ")
-      stringArray.append(row)
-    }
-    return stringArray
-  }
-  
-  /// Converts Data to an array of formatted hex string lines (16 bytes per row).
-  public func vitaPayload(_ data: Data, _ utf8: Bool) -> [String] {
-    var stringArray: [String] = []
-    
-    if utf8 {
-      if data.count > 28 { // Ensure data has at least 28 bytes to avoid errors
-        let trimmedData = data.dropFirst(28) // Skip first 28 bytes
-        
-        if let string = String(data: trimmedData, encoding: .utf8) {
-          for i in stride(from: 0, to: 4, by: 16) {
-            let startIndex = string.index(string.startIndex, offsetBy: i)
-            let endIndex = string.index(startIndex, offsetBy: 4, limitedBy: string.endIndex) ?? string.endIndex
-            let row = String(string[startIndex..<endIndex])
-            stringArray.append(row)
-          }
-          for i in stride(from: 4, to: string.count, by: 16) {
-            let startIndex = string.index(string.startIndex, offsetBy: i)
-            let endIndex = string.index(startIndex, offsetBy: 16, limitedBy: string.endIndex) ?? string.endIndex
-            let row = String(string[startIndex..<endIndex])
-            stringArray.append(row)
-          }
-        }
-      }
-      
-    } else {
-      let byteStrings = data.map { String(format: "%02X", $0) }
-      for i in stride(from: 16, to: byteStrings.count, by: 16) {
-        if i == 16 {
-          stringArray.append( String(repeating: " ", count: 36) + byteStrings[28...31].joined(separator: " ") )
-        } else {
-          let row = byteStrings[i..<min(i+16, byteStrings.count)].joined(separator: " ")
-          stringArray.append(row)
-        }
-      }
-    }
-    return stringArray
-  }
-  
-  public func vitaString(_ data: Data, _ utf8: Bool) -> String {
-    var string = "--- Header ---\n"
-    string += vitaHeader(data).joined(separator: "\n")
-    string += "\n\n --- Payload ---\n"
-    return string + vitaPayload(data, utf8).joined(separator: "\n")
-  }
-  
-  public func payloadProperties(_ data: Data) -> KeyValuesArrayIndexed {
-    //    let len = 552
-    let len = data.count
-    var bytes = [UInt8](repeating: 0x00, count: len)
-    
-    (data as NSData).getBytes(&bytes, range: NSMakeRange(0, len - 1))
-    
-    let payloadBytes = bytes[27...len-1]
-    let text = String(decoding: payloadBytes, as: UTF8.self)
-    return text.keyValuesArrayIndexed()
-  }
-  
-  // ----------------------------------------------------------------------------
+
   // MARK: - Private supporting methods
   
-  private func connect(_ selection: PickerSelection) async {
-    messages.start(settings.clearOnStart)
-    
-    // attempt to connect to the selected Radio / Station
-    // try to connect
-    let connectTask = Task {
-      do {
-        try await api.connect(selection: selection,
-                              isGui: settings.isGui,
-                              programName: "ApiExplorer",
-                              mtuValue: settings.mtuValue,
-                              guiClientId: UUID(uuidString: settings.guiClientId)!,
-                              lowBandwidthDax: settings.lowBandwidthDax,
-                              lowBandwidthConnect: settings.lowBandwidthConnect,
-                              testDelegate: messages)
-        // connection succesful
-        return true
-        
-      } catch {
-        // connection attempt failed
-        await api.disconnect()
-        appLog(.error, "Connection FAILED, error: \(error.localizedDescription)")
-        return false
-      }
+  private func startLocalDiscovery(_ listener: ListenerLocal) async {
+    do {
+      try await listener.start(port: settings.discoveryPort)
+      if !settings.localEnabled { await listener.stop() }
+    } catch {
+      settings.localEnabled = false
+      appLog(.error, "Local discovery failed: \(error.localizedDescription)")
     }
-    isConnected = await connectTask.result.get()
-    if isConnected {
-      appLog(.info, "Connection SUCCEEDED, ID <\(selection.radioId)>")
-      updateDaxPlayback(settings.daxSelection)
-      
-      // start mac audio if enabled
-      if settings.remoteRxAudioEnabled {
-        remoteRxAudioEnabledButtonChanged(true)
+  }
+
+  private func validatedGuiClientId() -> UUID {
+    if let id = UUID(uuidString: settings.guiClientId) { return id }
+    let id = UUID()
+    settings.guiClientId = id.uuidString
+    return id
+  }
+
+  private func beginConnection(_ selection: PickerSelection) {
+    runConnection(selection) {
+      guard self.api.radios.contains(where: { $0.id == selection.radioId }) else {
+        throw ApiError.connection
       }
-      
-    } else {
-      appLog(.debug, "Connection FAILED, ID <\(selection.radioId)>")
+      try await self.api.connect(selection: selection,
+                                 isGui: self.settings.isGui,
+                                 programName: "ApiExplorer",
+                                 mtuValue: self.settings.mtuValue,
+                                 guiClientId: self.validatedGuiClientId(),
+                                 lowBandwidthDax: self.settings.lowBandwidthDax,
+                                 lowBandwidthConnect: self.settings.lowBandwidthConnect,
+                                 testDelegate: self.messages)
+    }
+  }
+
+  func runConnection(_ selection: PickerSelection, operation: @escaping @MainActor () async throws -> Void) {
+    guard connectionState == .disconnected else { return }
+    connectionState = .connecting
+    api.activeSelection = selection
+    messages.start(settings.clearOnStart)
+    connectionTask = Task {
+      do {
+        try Task.checkCancellation()
+        try await operation()
+        // The transport may complete successfully after cancellation was requested.
+        try Task.checkCancellation()
+      } catch {
+        connectionState = .disconnecting
+        if !Task.isCancelled {
+          appLog(.error, "Connection FAILED, error: \(error.localizedDescription)")
+        }
+        await finishDisconnect()
+        return
+      }
+
+      connectionTask = nil
+      connectionState = .connected
+      appLog(.info, "Connection SUCCEEDED, ID <\(selection.radioId)>")
+      audio.start()
     }
   }
   
   private func connectionStart(_ selection: PickerSelection)  {
+    guard connectionState == .disconnected else { return }
     // validate the radio id
     if let radio = api.radios.first(where: {$0.id == selection.radioId}) {
       api.activeSelection = selection
@@ -611,7 +454,7 @@ public class ViewModel {
         activeSheet = .multiflex
         
       } else {
-        Task { await connect(selection) }
+        beginConnection(selection)
       }
       
     } else {
@@ -622,44 +465,11 @@ public class ViewModel {
     }
   }
   
-  private func connectionStop() async {
-    updateDaxPlayback(.none)
-    api.activeSelection = nil
+  private func finishDisconnect() async {
     messages.stop(settings.clearOnStop)
+    await audio.stop()
     await api.disconnect()
-    isConnected = false
-    daxPlaybackRequestId = nil
-    failedDaxChannel = nil
+    connectionTask = nil
+    connectionState = .disconnected
   }
 }
-
-// ----------------------------------------------------------------------------
-// MARK: - Save support
-
-import UniformTypeIdentifiers
-
-public struct SaveDocument: FileDocument {
-  public static var readableContentTypes: [UTType] { [.plainText] }
-  
-  var text: String
-  
-  public init(text: String = "") {
-      self.text = text
-  }
-
-    // this initializer loads data that has been saved previously
-  public init(configuration: ReadConfiguration) throws {
-      if let data = configuration.file.regularFileContents,
-         let string = String(data: data, encoding: .utf8) {
-          text = string
-      } else {
-          throw CocoaError(.fileReadCorruptFile)
-      }
-  }
-  
-  public func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-      let data = text.data(using: .utf8) ?? Data()
-      return FileWrapper(regularFileWithContents: data)
-  }
-}
-

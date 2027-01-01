@@ -10,7 +10,6 @@ import UniformTypeIdentifiers
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 public struct MessagesButtonsView: View {
@@ -40,16 +39,13 @@ public struct MessagesButtonsView: View {
             Toggle("Times", isOn: $showTimes)
             Toggle("Reverse", isOn: $gotoBottom)
             Toggle("Pings", isOn: $showPings)
-              .onChange(of: showPings) {
-                if $1 == false { viewModel.messages.removePings() }
-              }
           }
           .toggleStyle(CustomToggleStyle())
           
           Spacer()
           
           Button("Save") {
-            document = SaveDocument(text: String(describing: viewModel.messages))
+            document = SaveDocument(text: viewModel.messages.formattedMessagesText())
             isSaving = true
           }
           
@@ -74,7 +70,6 @@ public struct MessagesButtonsView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
@@ -84,7 +79,6 @@ public struct MessagesButtonsView: View {
     .frame(width: 1000)
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Alternate controls (iOS vs macOS)
 
 public struct ToggleX: View {

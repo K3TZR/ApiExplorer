@@ -63,7 +63,6 @@ Tested with Version \(testedVersion) Radio firmware
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - App Delegate
 
 #if os(macOS)

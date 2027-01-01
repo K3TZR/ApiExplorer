@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View
 
 public struct ObjectsView: View {
@@ -214,7 +213,6 @@ public struct StationsFilterPopover: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview {
@@ -222,7 +220,6 @@ public struct StationsFilterPopover: View {
     .environment(ViewModel(PreferencesStore()))
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Structs & Enums
 
 public enum RadioObjectFilter: String, CaseIterable, Sendable {

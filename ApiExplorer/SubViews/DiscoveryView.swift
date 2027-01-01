@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct DiscoveryView: View {
@@ -205,7 +204,6 @@ private struct VitaHeaderView: View {
 private struct VitaPayloadView: View {
   let data: Data
   
-  @Environment(ViewModel.self) private var viewModel
   @Environment(\.dismiss) var dismiss
   
   @State var even = false
@@ -217,7 +215,7 @@ private struct VitaPayloadView: View {
     
     ScrollView {
       VStack(spacing: 5) {
-        ForEach(viewModel.payloadProperties(data) , id: \.key) { property in
+        ForEach(VitaFormatter.payloadProperties(data), id: \.key) { property in
           HStack {
             Text(property.key)
               .frame(alignment: .leading)
@@ -246,7 +244,6 @@ private struct VitaPayloadView: View {
 private struct VitaHexView: View {
   let data: Data
   
-  @Environment(ViewModel.self) private var viewModel
   @Environment(\.dismiss) var dismiss
   
   @State var isSaving = false
@@ -271,7 +268,7 @@ private struct VitaHexView: View {
       
       Text("--- Header ---")
       
-      ForEach(Array(viewModel.vitaHeader(data).enumerated()), id: \.offset) { index, string in
+      ForEach(Array(VitaFormatter.header(data).enumerated()), id: \.offset) { index, string in
         HStack {
           Text(String(format: "%04X:", index * 16))
           Text(string)
@@ -290,7 +287,7 @@ private struct VitaHexView: View {
       ScrollView {
         
         VStack(spacing: 5) {
-          ForEach(Array(viewModel.vitaPayload(data, utf8).enumerated()), id: \.offset) { index, string in
+          ForEach(Array(VitaFormatter.payload(data, utf8: utf8).enumerated()), id: \.offset) { index, string in
             HStack {
               Text(String(format: "%04X:", (index * 16) + 16))
               Text(string)
@@ -308,7 +305,7 @@ private struct VitaHexView: View {
       
       HStack {
         Button("Save") {
-          document = SaveDocument(text: viewModel.vitaString(data, utf8))
+          document = SaveDocument(text: VitaFormatter.export(data, utf8: utf8))
           isSaving = true
         }
         Spacer()
@@ -379,7 +376,6 @@ private struct VitaTimingView: View {
                     HStack(spacing: 5) {
                       Text(radio.packet.publicIp)
                       Button(action: {
-                        viewModel.pingResult = ""
                         viewModel.ping(radio.packet.publicIp)
                       }) {
                         Image(systemName: "parkingsign.circle")
@@ -436,7 +432,6 @@ private struct VitaTimingView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview
 
 #Preview("DiscoveryView") {

@@ -9,7 +9,6 @@ import SwiftUI
 
 import ApiPackage
 
-// ----------------------------------------------------------------------------
 // MARK: - View(s)
 
 public struct MultiflexView: View {
@@ -68,7 +67,6 @@ public struct MultiflexView: View {
   }
 }
 
-// ----------------------------------------------------------------------------
 // MARK: - Preview(s)
 
 #Preview() {
